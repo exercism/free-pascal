@@ -733,6 +733,14 @@
         "difficulty": 5
       },
       {
+        "slug": "baffling-birthdays",
+        "name": "Baffling Birthdays",
+        "uuid": "652185bf-d458-452d-8504-46bcc7a47c8d",
+        "practices": [],
+        "prerequisites": [],
+        "difficulty": 6
+      },
+      {
         "slug": "change",
         "name": "Change",
         "uuid": "12729eeb-5129-4c4e-99be-fb9ad623d21a",
