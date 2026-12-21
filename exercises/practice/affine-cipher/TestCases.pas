@@ -7,8 +7,6 @@ interface
 uses Classes, SysUtils, FPCUnit, TestRegistry, FPCUnitTestUtils;
 
 type
-  TCipherFunction = function(const phrase : string; const a, b : longword) : string;
-
   AffineCipherTest = class(TTestCase)
   published
     procedure encode_yes;
@@ -33,27 +31,29 @@ implementation
 
 uses AffineCipher;
 
-procedure TapAssertExpectionMessage(
-  ACase          : TTestCase ;
-  const AMessage : string    ;
-  const Expected : string    ;
-  const cipherFunction : TCipherFunction ;
-  const phrase   : string    ;
-  const a        : longword  ;
-  const b        : longword
+type
+  TCipherFunction = function(const phrase : string; const a, b : longword) : string;
+
+procedure TapAssertExceptionMessage(
+  ACase          : TTestCase;
+  const AMessage : string;
+  const Expected : string;
+  const cipherFunction : TCipherFunction;
+  const phrase : string;
+  const a, b : longword
 );
 var
   JsonMsg : string;
-  actual  : string;
+  Actual  : string;
 begin
-  actual := '';
+  Actual := '';
   try
     cipherFunction(phrase, a, b);
   except
-    on E: Exception do actual := E.Message;
+    on E: Exception do Actual := E.Message;
   end;
-  JsonMsg := EncodeJsonMessage(AMessage, expected, actual);
-  ACase.AssertTrue(JsonMsg, expected = actual);
+  JsonMsg := EncodeJsonMessage(AMessage, Expected, Actual);
+  ACase.AssertTrue(JsonMsg, Expected = Actual);
 end;
 
 // 2ee1d9af-1c43-416c-b41b-cefd7d4d2b2a
@@ -107,7 +107,7 @@ end;
 // 0673638a-4375-40bd-871c-fb6a2c28effb
 procedure AffineCipherTest.encode_with_a_not_coprime_to_m;
 begin
-  TapAssertExpectionMessage(Self, 'encode with a not coprime to m', 'a and m must be coprime.', @AffineCipher.encode, 'This is a test.', 6, 17);
+  TapAssertExceptionMessage(Self, 'encode with a not coprime to m', 'a and m must be coprime.', @AffineCipher.encode, 'This is a test.', 6, 17);
 end;
 
 // 3f0ac7e2-ec0e-4a79-949e-95e414953438
@@ -149,7 +149,7 @@ end;
 // b004626f-c186-4af9-a3f4-58f74cdb86d5
 procedure AffineCipherTest.decode_with_a_not_coprime_to_m;
 begin
-  TapAssertExpectionMessage(Self, 'decode with a not coprime to m', 'a and m must be coprime.', @AffineCipher.decode, 'Test', 13, 5);
+  TapAssertExceptionMessage(Self, 'decode with a not coprime to m', 'a and m must be coprime.', @AffineCipher.decode, 'Test', 13, 5);
 end;
 
 initialization

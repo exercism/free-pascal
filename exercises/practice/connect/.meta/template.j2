@@ -1,0 +1,17 @@
+{% import "macros.j2" as m with context %}
+{{ m.header() }}
+{% for case in cases %}
+{% call m.test(case) %}
+var
+  board : TStrArray;
+begin
+  board := [
+{% for row in case.input.board %}
+    {{ row | pas }}{{ "," if not loop.last }}
+{% endfor %}
+  ];
+  {{ m.check(case, "Connect.winner(board)") }}
+end;
+{% endcall %}
+{% endfor %}
+{{ m.footer() }}

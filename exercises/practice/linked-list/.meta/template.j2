@@ -1,0 +1,30 @@
+{% import "macros.j2" as m with context %}
+{{ m.header() }}
+type
+  TIntFunctionPtr = function: Integer of object;
+
+{{ m.exception_helper(["const command : TIntFunctionPtr"], "command") }}
+{% for case in cases %}
+{% call m.test(case) %}
+var
+  list : TLinkedList;
+begin
+  list := TLinkedList.Create;
+{% for op in case.input.operations %}
+{% set method = "list." ~ op.operation | capitalize %}
+{% if case is error and loop.last %}
+{# Where a case expects an error, its last operation raises it. #}
+  {{ m.raises(case, "@" ~ method) }}
+{% elif op.expected is defined %}
+  {{ m.check(case, method, op.expected) }}
+{% elif op.value is defined %}
+  {{ method }}({{ op.value }});
+{% else %}
+  {{ method }};
+{% endif %}
+{% endfor %}
+  list.Free;
+end;
+{% endcall %}
+{% endfor %}
+{{ m.footer() }}

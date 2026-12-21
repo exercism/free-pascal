@@ -37,86 +37,86 @@ type
   TIntCircularBuffer = specialize TCircularBuffer<integer>;
   TStrCircularBuffer = specialize TCircularBuffer<string>;
 
-procedure TapAssertExpectionMessage(
-  ACase          : TTestCase         ;
-  const AMessage : string            ;
-  const expected : string            ;
-  const buf      : TIntCircularBuffer
-); overload;
+procedure TapAssertExceptionMessage(
+  ACase          : TTestCase;
+  const AMessage : string;
+  const Expected : string;
+  const buf : TIntCircularBuffer
+);
 var
   JsonMsg : string;
-  actual  : string;
+  Actual  : string;
 begin
-  actual := '';
+  Actual := '';
   try
     buf.Read;
   except
-    on E: Exception do actual := E.Message;
+    on E: Exception do Actual := E.Message;
   end;
-  JsonMsg := EncodeJsonMessage(AMessage, expected, actual);
-  ACase.AssertTrue(JsonMsg, expected = actual);
+  JsonMsg := EncodeJsonMessage(AMessage, Expected, Actual);
+  ACase.AssertTrue(JsonMsg, Expected = Actual);
 end;
 
-procedure TapAssertExpectionMessage(
-  ACase          : TTestCase         ;
-  const AMessage : string            ;
-  const expected : string            ;
-  const buf      : TIntCircularBuffer;
-  const item     : integer
-); overload;
+procedure TapAssertExceptionMessage(
+  ACase          : TTestCase;
+  const AMessage : string;
+  const Expected : string;
+  const buf : TIntCircularBuffer;
+  const item : integer
+);
 var
   JsonMsg : string;
-  actual  : string;
+  Actual  : string;
 begin
-  actual := '';
+  Actual := '';
   try
     buf.Write(item);
   except
-    on E: Exception do actual := E.Message;
+    on E: Exception do Actual := E.Message;
   end;
-  JsonMsg := EncodeJsonMessage(AMessage, expected, actual);
-  ACase.AssertTrue(JsonMsg, expected = actual);
+  JsonMsg := EncodeJsonMessage(AMessage, Expected, Actual);
+  ACase.AssertTrue(JsonMsg, Expected = Actual);
 end;
 
-procedure TapAssertExpectionMessage(
-  ACase          : TTestCase         ;
-  const AMessage : string            ;
-  const expected : string            ;
-  const buf      : TStrCircularBuffer
-); overload;
+procedure TapAssertExceptionMessage(
+  ACase          : TTestCase;
+  const AMessage : string;
+  const Expected : string;
+  const buf : TStrCircularBuffer
+);
 var
   JsonMsg : string;
-  actual  : string;
+  Actual  : string;
 begin
-  actual := '';
+  Actual := '';
   try
     buf.Read;
   except
-    on E: Exception do actual := E.Message;
+    on E: Exception do Actual := E.Message;
   end;
-  JsonMsg := EncodeJsonMessage(AMessage, expected, actual);
-  ACase.AssertTrue(JsonMsg, expected = actual);
+  JsonMsg := EncodeJsonMessage(AMessage, Expected, Actual);
+  ACase.AssertTrue(JsonMsg, Expected = Actual);
 end;
 
-procedure TapAssertExpectionMessage(
-  ACase          : TTestCase         ;
-  const AMessage : string            ;
-  const expected : string            ;
-  const buf      : TStrCircularBuffer;
-  const item     : string
-); overload;
+procedure TapAssertExceptionMessage(
+  ACase          : TTestCase;
+  const AMessage : string;
+  const Expected : string;
+  const buf : TStrCircularBuffer;
+  const item : string
+);
 var
   JsonMsg : string;
-  actual  : string;
+  Actual  : string;
 begin
-  actual := '';
+  Actual := '';
   try
     buf.Write(item);
   except
-    on E: Exception do actual := E.Message;
+    on E: Exception do Actual := E.Message;
   end;
-  JsonMsg := EncodeJsonMessage(AMessage, expected, actual);
-  ACase.AssertTrue(JsonMsg, expected = actual);
+  JsonMsg := EncodeJsonMessage(AMessage, Expected, Actual);
+  ACase.AssertTrue(JsonMsg, Expected = Actual);
 end;
 
 // 28268ed4-4ff3-45f3-820e-895b44d53dfa
@@ -126,7 +126,7 @@ var
 begin
   buf := TIntCircularBuffer.Create(1);
   try
-    TapAssertExpectionMessage(Self, 'reading empty buffer should fail', 'buffer is empty', buf);
+    TapAssertExceptionMessage(Self, 'reading empty buffer should fail', 'buffer is empty', buf);
   finally
     buf.Free;
   end;
@@ -155,7 +155,7 @@ begin
   try
     buf.Write(1);
     TapAssertTrue(Self, 'each item may only be read once', 1, buf.Read);
-    TapAssertExpectionMessage(Self, 'each item may only be read once', 'buffer is empty', buf);
+    TapAssertExceptionMessage(Self, 'each item may only be read once', 'buffer is empty', buf);
   finally
     buf.Free;
   end;
@@ -185,7 +185,7 @@ begin
   buf := TIntCircularBuffer.Create(1);
   try
     buf.Write(1);
-    TapAssertExpectionMessage(Self, 'full buffer cant be written to', 'buffer is full', buf, 2);
+    TapAssertExceptionMessage(Self, 'full buffer can''t be written to', 'buffer is full', buf, 2);
   finally
     buf.Free;
   end;
@@ -234,7 +234,7 @@ begin
   try
     buf.Write(1);
     buf.Clear;
-    TapAssertExpectionMessage(Self, 'items cleared out of buffer cant be read', 'buffer is empty', buf);
+    TapAssertExceptionMessage(Self, 'items cleared out of buffer can''t be read', 'buffer is empty', buf);
   finally
     buf.Free;
   end;
@@ -339,13 +339,12 @@ begin
     buf.Overwrite(4);
     TapAssertTrue(Self, 'initial clear does not affect wrapping around', 3, buf.Read);
     TapAssertTrue(Self, 'initial clear does not affect wrapping around', 4, buf.Read);
-    TapAssertExpectionMessage(Self, 'initial clear does not affect wrapping around', 'buffer is empty', buf);
+    TapAssertExceptionMessage(Self, 'initial clear does not affect wrapping around', 'buffer is empty', buf);
   finally
     buf.Free;
   end;
 end;
 
-// extra-cb-str-01
 procedure CircularBufferTest.can_write_and_read_a_string;
 var
   buf : TStrCircularBuffer;
@@ -359,7 +358,6 @@ begin
   end;
 end;
 
-// extra-cb-str-02
 procedure CircularBufferTest.string_full_buffer_cant_be_written_to;
 var
   buf : TStrCircularBuffer;
@@ -367,13 +365,12 @@ begin
   buf := TStrCircularBuffer.Create(1);
   try
     buf.Write('hello');
-    TapAssertExpectionMessage(Self, 'string full buffer cant be written to', 'buffer is full', buf, 'world');
+    TapAssertExceptionMessage(Self, 'string full buffer cant be written to', 'buffer is full', buf, 'world');
   finally
     buf.Free;
   end;
 end;
 
-// extra-cb-str-03
 procedure CircularBufferTest.overwrite_replaces_oldest_string_on_full_buffer;
 var
   buf : TStrCircularBuffer;
@@ -390,7 +387,6 @@ begin
   end;
 end;
 
-// extra-cb-str-04
 procedure CircularBufferTest.string_buffer_can_be_cleared;
 var
   buf : TStrCircularBuffer;
@@ -399,7 +395,7 @@ begin
   try
     buf.Write('hello');
     buf.Clear;
-    TapAssertExpectionMessage(Self, 'string buffer can be cleared', 'buffer is empty', buf);
+    TapAssertExceptionMessage(Self, 'string buffer can be cleared', 'buffer is empty', buf);
   finally
     buf.Free;
   end;

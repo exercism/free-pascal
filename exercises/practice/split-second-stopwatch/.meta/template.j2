@@ -1,0 +1,32 @@
+{% import "macros.j2" as m with context %}
+{{ m.header() }}
+type
+  TMethodPtr = procedure of object;
+
+{{ m.exception_helper(["const command : TMethodPtr"], "command") }}
+{% for case in cases %}
+{% call m.test(case) %}
+var
+  stopwatch : TStopwatch;
+begin
+{% for step in case.input.commands %}
+{% set command = step.command %}
+{% if command == "new" %}
+  stopwatch := SplitSecondStopwatch.TStopwatch.create;
+{% elif command == "advanceTime" %}
+  stopwatch.advanceTime({{ step.by | pas }});
+{% elif command == "state" %}
+  {{ m.check(case, "stopwatch.state = " ~ step.expected, "true") }}
+{% elif "expected" not in step %}
+  stopwatch.{{ command }};
+{% elif step.expected is mapping %}
+  {{ m.raises(case, "@stopwatch." ~ command, step.expected.error) }}
+{% else %}
+  {{ m.check(case, "stopwatch." ~ command, step.expected | pas) }}
+{% endif %}
+{% endfor %}
+  stopwatch.Free;
+end;
+{% endcall %}
+{% endfor %}
+{{ m.footer() }}

@@ -1,0 +1,13 @@
+{% import "macros.j2" as m with context %}
+{{ m.header() }}
+{% for case in cases %}
+{% call m.test(case) %}
+var
+  basket : Array Of Smallint;
+begin
+  basket := {{ case.input.basket | pas }};
+  {{ m.check(case, "BookStore.total(basket)") }}
+end;
+{% endcall %}
+{% endfor %}
+{{ m.footer() }}

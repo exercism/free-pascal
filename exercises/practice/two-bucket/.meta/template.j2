@@ -1,0 +1,23 @@
+{% import "macros.j2" as m with context %}
+{{ m.header() }}
+{{ m.exception_helper(["bucketOne, bucketTwo, goal : UInt64", "startBucket : BucketId"], "TwoBucket.measure(bucketOne, bucketTwo, goal, startBucket)") }}
+{% for case in cases %}
+{% set arguments = case.input.bucketOne ~ ", " ~ case.input.bucketTwo ~ ", " ~ case.input.goal ~ ", " ~ case.input.startBucket | capitalize %}
+{% call m.test(case) %}
+{% if case is error %}
+begin
+  {{ m.raises(case, arguments) }}
+end;
+{% else %}
+var
+  result : TResult;
+begin
+  result := TwoBucket.measure({{ arguments }});
+  {{ m.check(case, "result.moves", case.expected.moves) }}
+  {{ m.check(case, "result.goalBucket = " ~ case.expected.goalBucket | capitalize, "true") }}
+  {{ m.check(case, "result.otherBucket", case.expected.otherBucket) }}
+end;
+{% endif %}
+{% endcall %}
+{% endfor %}
+{{ m.footer() }}

@@ -1,0 +1,26 @@
+{% import "macros.j2" as m with context %}
+{# Bytes, which canonical data gives as strings like "0x1f", as [$1f, ...]. #}
+{% macro bytes(values) %}
+[{{ values | map("replace", "0x", "$") | join(", ") }}]
+{%- endmacro %}
+{{ m.header() }}
+{{ m.exception_helper(["const message : TIntArray"], "IntergalacticTransmission.decodeMessage(message)") }}
+{% for case in cases %}
+{% call m.test(case) %}
+var
+  message : TIntArray;
+{% if case is not error %}
+  expect : TIntArray;
+{% endif %}
+begin
+  message := {{ bytes(case.input.message) }};
+{% if case is error %}
+  {{ m.raises(case, "message") }}
+{% else %}
+  expect := {{ bytes(case.expected) }};
+  {{ m.check(case, "IntergalacticTransmission." ~ case.property ~ "(message)", "expect") }}
+{% endif %}
+end;
+{% endcall %}
+{% endfor %}
+{{ m.footer() }}

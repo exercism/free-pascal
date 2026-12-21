@@ -1,0 +1,6 @@
+{% import "macros.j2" as m with context %}
+{{ m.header() }}
+{% for case in cases %}
+{{ m.expect(case, "RotationalCipher.rotate(" ~ case.input.text | pas ~ ", " ~ case.input.shiftKey ~ ")") }}
+{% endfor %}
+{{ m.footer() }}

@@ -1,0 +1,30 @@
+[
+  {
+    "description": "pop from empty list raises error",
+    "property": "list",
+    "input": {
+      "operations": [
+        {
+          "operation": "pop"
+        }
+      ]
+    },
+    "expected": {
+      "error": "empty list"
+    }
+  },
+  {
+    "description": "shift from empty list raises error",
+    "property": "list",
+    "input": {
+      "operations": [
+        {
+          "operation": "shift"
+        }
+      ]
+    },
+    "expected": {
+      "error": "empty list"
+    }
+  }
+]

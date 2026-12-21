@@ -9,7 +9,7 @@ uses Classes, SysUtils, FPCUnit, TestRegistry, FPCUnitTestUtils;
 type
   BinaryTest = class(TTestCase)
   published
-     procedure binary_1_is_decimal_1;
+    procedure binary_1_is_decimal_1;
   end;
 
 implementation

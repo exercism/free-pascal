@@ -1,0 +1,27 @@
+{% import "macros.j2" as m with context %}
+{{ m.header() }}
+{# smallest and largest are passed to the exception helper as a TProductFunction. #}
+type
+  TProductFunction = function(const min, max : UInt64) : UInt64;
+
+{{ m.exception_helper(["const productFunction : TProductFunction", "const min, max : UInt64"], "productFunction(min, max)") }}
+{% for case in cases %}
+{% set arguments = case.input.min ~ ", " ~ case.input.max %}
+{% if case is error %}
+{% call m.test(case) %}
+begin
+  {{ m.raises(case, "@PalindromeProducts." ~ case.property ~ ", " ~ arguments) }}
+end;
+{% endcall %}
+{% elif case.expected.value is none %}
+{# No palindrome in the range is an error too. #}
+{% call m.test(case) %}
+begin
+  {{ m.raises(case, "@PalindromeProducts." ~ case.property ~ ", " ~ arguments, "no solution") }}
+end;
+{% endcall %}
+{% else %}
+{{ m.expect(case, "PalindromeProducts." ~ case.property ~ "(" ~ arguments ~ ")", "UInt64(" ~ case.expected.value ~ ")") }}
+{% endif %}
+{% endfor %}
+{{ m.footer() }}

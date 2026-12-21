@@ -1,0 +1,22 @@
+{% import "macros.j2" as m with context %}
+{{ m.header() }}
+{% for case in cases %}
+{% set input = case.input %}
+{# ToString gives the position and the direction's initial: '9,4 W'. #}
+{% set expected = case.expected.position.x ~ "," ~ case.expected.position.y ~ " " ~ case.expected.direction[0] | upper %}
+{% call m.test(case) %}
+const
+  start : TPosition = (x: {{ input.position.x }}; y: {{ input.position.y }});
+var
+  robot : TRobot;
+begin
+  robot := RobotSimulator.TRobot.Create(start, {{ input.direction }});
+{% if case.property == "move" %}
+  robot.Move({{ input.instructions | pas }});
+{% endif %}
+  {{ m.check(case, "robot.ToString", expected | pas) }}
+  robot.Free;
+end;
+{% endcall %}
+{% endfor %}
+{{ m.footer() }}

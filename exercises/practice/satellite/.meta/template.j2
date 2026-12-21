@@ -1,0 +1,44 @@
+{% import "macros.j2" as m with context %}
+{{ m.header() }}
+{{ m.exception_helper(["const preorder, inorder : TStrArray"], "Satellite.treeFromTraversals(preorder, inorder)") }}
+procedure FreeTree(p : PNode);
+begin
+  if p = nil then
+    exit;
+
+  FreeTree(p^.Left);
+  FreeTree(p^.Right);
+  Dispose(p);
+end;
+
+{# The checks that the subtree at `path` is `node`: {} for none, else {v, l, r}. #}
+{% macro check_tree(case, node, path) %}
+{% if node %}
+  {{ m.check(case, path ~ " <> nil", "true") }}
+  {{ m.check(case, path ~ "^.Data", node.v | pas) }}
+  {{ check_tree(case, node.l, path ~ "^.Left") | trim }}
+  {{ check_tree(case, node.r, path ~ "^.Right") | trim }}
+{% else %}
+  {{ m.check(case, path ~ " = nil", "true") }}
+{% endif %}
+{% endmacro %}
+
+{% for case in cases %}
+{% set arguments = case.input.preorder | pas ~ ", " ~ case.input.inorder | pas %}
+{% call m.test(case) %}
+{% if case is error %}
+begin
+  {{ m.raises(case, arguments) }}
+end;
+{% else %}
+var
+  tree : PNode;
+begin
+  tree := Satellite.treeFromTraversals({{ arguments }});
+  {{ check_tree(case, case.expected, "tree") | trim }}
+  FreeTree(tree);
+end;
+{% endif %}
+{% endcall %}
+{% endfor %}
+{{ m.footer() }}

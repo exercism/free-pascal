@@ -1,0 +1,17 @@
+{% import "macros.j2" as m with context %}
+{{ m.header() }}
+{% for case in cases %}
+{% call m.test(case) %}
+var
+  garden : TPlantArray;
+begin
+  garden := KindergartenGarden.plants({{ case.input.diagram | pas }}, {{ case.input.student | pas }});
+  TapAssertTrue(Self, 'length', {{ case.expected | length }}, Length(garden));
+{# The plants are the values of TPlant: "clover" is Clover. #}
+{% for plant in case.expected %}
+  TapAssertTrue(Self, '{{ ["first", "second", "third", "fourth"][loop.index0] }}', true, garden[{{ loop.index0 }}] = {{ plant | capitalize }});
+{% endfor %}
+end;
+{% endcall %}
+{% endfor %}
+{{ m.footer() }}

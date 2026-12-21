@@ -1,0 +1,17 @@
+{% import "macros.j2" as m with context %}
+{{ m.header() }}
+function NationalityToStr(person : Nationality) : String;
+begin
+  case person of
+    Englishman: result := 'Englishman';
+    Japanese: result := 'Japanese';
+    Norwegian: result := 'Norwegian';
+    Spaniard: result := 'Spaniard';
+    Ukrainian: result := 'Ukrainian';
+  end;
+end;
+
+{% for case in cases %}
+{{ m.expect(case, "NationalityToStr(ZebraPuzzle." ~ case.property ~ ")") }}
+{% endfor %}
+{{ m.footer() }}

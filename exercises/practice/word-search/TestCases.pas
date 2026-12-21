@@ -41,16 +41,14 @@ uses WordSearch;
 
 // b4057815-0d01-41f0-9119-6a91f54b2a0a
 procedure WordSearchTest.should_accept_an_initial_game_grid_and_a_target_search_word;
-const
-  grid : TStrArray = (
-    'jefblpepre'
-  );
-  wordsToSearchFor : TStrArray = (
-    'clojure'
-  );
 var
+  grid, wordsToSearchFor : TStrArray;
   results : TSearchResultArray;
 begin
+  grid := [
+    'jefblpepre'
+  ];
+  wordsToSearchFor := ['clojure'];
   results := WordSearch.search(grid, wordsToSearchFor);
   // clojure
   TapAssertTrue(Self, 'Should accept an initial game grid and a target search word', false, results[0].found);
@@ -58,16 +56,14 @@ end;
 
 // 6b22bcc5-6cbf-4674-931b-d2edbff73132
 procedure WordSearchTest.should_locate_one_word_written_left_to_right;
-const
-  grid : TStrArray = (
-    'clojurermt'
-  );
-  wordsToSearchFor : TStrArray = (
-    'clojure'
-  );
 var
+  grid, wordsToSearchFor : TStrArray;
   results : TSearchResultArray;
 begin
+  grid := [
+    'clojurermt'
+  ];
+  wordsToSearchFor := ['clojure'];
   results := WordSearch.search(grid, wordsToSearchFor);
   // clojure
   TapAssertTrue(Self, 'Should locate one word written left to right', true, results[0].found);
@@ -79,16 +75,14 @@ end;
 
 // ff462410-434b-442d-9bc3-3360c75f34a8
 procedure WordSearchTest.should_locate_the_same_word_written_left_to_right_in_a_different_position;
-const
-  grid : TStrArray = (
-    'mtclojurer'
-  );
-  wordsToSearchFor : TStrArray = (
-    'clojure'
-  );
 var
+  grid, wordsToSearchFor : TStrArray;
   results : TSearchResultArray;
 begin
+  grid := [
+    'mtclojurer'
+  ];
+  wordsToSearchFor := ['clojure'];
   results := WordSearch.search(grid, wordsToSearchFor);
   // clojure
   TapAssertTrue(Self, 'Should locate the same word written left to right in a different position', true, results[0].found);
@@ -100,16 +94,14 @@ end;
 
 // a02febae-6347-443e-b99c-ab0afb0b8fca
 procedure WordSearchTest.should_locate_a_different_left_to_right_word;
-const
-  grid : TStrArray = (
-    'coffeelplx'
-  );
-  wordsToSearchFor : TStrArray = (
-    'coffee'
-  );
 var
+  grid, wordsToSearchFor : TStrArray;
   results : TSearchResultArray;
 begin
+  grid := [
+    'coffeelplx'
+  ];
+  wordsToSearchFor := ['coffee'];
   results := WordSearch.search(grid, wordsToSearchFor);
   // coffee
   TapAssertTrue(Self, 'Should locate a different left to right word', true, results[0].found);
@@ -121,16 +113,14 @@ end;
 
 // e42e9987-6304-4e13-8232-fa07d5280130
 procedure WordSearchTest.should_locate_that_different_left_to_right_word_in_a_different_position;
-const
-  grid : TStrArray = (
-    'xcoffeezlp'
-  );
-  wordsToSearchFor : TStrArray = (
-    'coffee'
-  );
 var
+  grid, wordsToSearchFor : TStrArray;
   results : TSearchResultArray;
 begin
+  grid := [
+    'xcoffeezlp'
+  ];
+  wordsToSearchFor := ['coffee'];
   results := WordSearch.search(grid, wordsToSearchFor);
   // coffee
   TapAssertTrue(Self, 'Should locate that different left to right word in a different position', true, results[0].found);
@@ -142,17 +132,15 @@ end;
 
 // 9bff3cee-49b9-4775-bdfb-d55b43a70b2f
 procedure WordSearchTest.should_locate_a_left_to_right_word_in_two_line_grid;
-const
-  grid : TStrArray = (
-    'jefblpepre',
-    'tclojurerm'
-  );
-  wordsToSearchFor : TStrArray = (
-    'clojure'
-  );
 var
+  grid, wordsToSearchFor : TStrArray;
   results : TSearchResultArray;
 begin
+  grid := [
+    'jefblpepre',
+    'tclojurerm'
+  ];
+  wordsToSearchFor := ['clojure'];
   results := WordSearch.search(grid, wordsToSearchFor);
   // clojure
   TapAssertTrue(Self, 'Should locate a left to right word in two line grid', true, results[0].found);
@@ -164,18 +152,16 @@ end;
 
 // 851a35fb-f499-4ec1-9581-395a87903a22
 procedure WordSearchTest.should_locate_a_left_to_right_word_in_three_line_grid;
-const
-  grid : TStrArray = (
+var
+  grid, wordsToSearchFor : TStrArray;
+  results : TSearchResultArray;
+begin
+  grid := [
     'camdcimgtc',
     'jefblpepre',
     'clojurermt'
-  );
-  wordsToSearchFor : TStrArray = (
-    'clojure'
-  );
-var
-  results : TSearchResultArray;
-begin
+  ];
+  wordsToSearchFor := ['clojure'];
   results := WordSearch.search(grid, wordsToSearchFor);
   // clojure
   TapAssertTrue(Self, 'Should locate a left to right word in three line grid', true, results[0].found);
@@ -187,8 +173,11 @@ end;
 
 // 2f3dcf84-ba7d-4b75-8b8d-a3672b32c035
 procedure WordSearchTest.should_locate_a_left_to_right_word_in_ten_line_grid;
-const
-  grid : TStrArray = (
+var
+  grid, wordsToSearchFor : TStrArray;
+  results : TSearchResultArray;
+begin
+  grid := [
     'jefblpepre',
     'camdcimgtc',
     'oivokprjsm',
@@ -199,13 +188,8 @@ const
     'alxhpburyi',
     'jalaycalmp',
     'clojurermt'
-  );
-  wordsToSearchFor : TStrArray = (
-    'clojure'
-  );
-var
-  results : TSearchResultArray;
-begin
+  ];
+  wordsToSearchFor := ['clojure'];
   results := WordSearch.search(grid, wordsToSearchFor);
   // clojure
   TapAssertTrue(Self, 'Should locate a left to right word in ten line grid', true, results[0].found);
@@ -217,8 +201,11 @@ end;
 
 // 006d4856-f365-4e84-a18c-7d129ce9eefb
 procedure WordSearchTest.should_locate_that_left_to_right_word_in_a_different_position_in_a_ten_line_grid;
-const
-  grid : TStrArray = (
+var
+  grid, wordsToSearchFor : TStrArray;
+  results : TSearchResultArray;
+begin
+  grid := [
     'jefblpepre',
     'camdcimgtc',
     'oivokprjsm',
@@ -229,13 +216,8 @@ const
     'alxhpburyi',
     'clojurermt',
     'jalaycalmp'
-  );
-  wordsToSearchFor : TStrArray = (
-    'clojure'
-  );
-var
-  results : TSearchResultArray;
-begin
+  ];
+  wordsToSearchFor := ['clojure'];
   results := WordSearch.search(grid, wordsToSearchFor);
   // clojure
   TapAssertTrue(Self, 'Should locate that left to right word in a different position in a ten line grid', true, results[0].found);
@@ -247,8 +229,11 @@ end;
 
 // eff7ac9f-ff11-443e-9747-40850c12ab60
 procedure WordSearchTest.should_locate_a_different_left_to_right_word_in_a_ten_line_grid;
-const
-  grid : TStrArray = (
+var
+  grid, wordsToSearchFor : TStrArray;
+  results : TSearchResultArray;
+begin
+  grid := [
     'jefblpepre',
     'camdcimgtc',
     'oivokprjsm',
@@ -259,13 +244,8 @@ const
     'alxhpburyi',
     'clojurermt',
     'jalaycalmp'
-  );
-  wordsToSearchFor : TStrArray = (
-    'fortran'
-  );
-var
-  results : TSearchResultArray;
-begin
+  ];
+  wordsToSearchFor := ['fortran'];
   results := WordSearch.search(grid, wordsToSearchFor);
   // fortran
   TapAssertTrue(Self, 'Should locate a different left to right word in a ten line grid', true, results[0].found);
@@ -277,8 +257,11 @@ end;
 
 // dea39f86-8c67-4164-8884-13bfc48bd13b
 procedure WordSearchTest.should_locate_multiple_words;
-const
-  grid : TStrArray = (
+var
+  grid, wordsToSearchFor : TStrArray;
+  results : TSearchResultArray;
+begin
+  grid := [
     'jefblpepre',
     'camdcimgtc',
     'oivokprjsm',
@@ -289,14 +272,8 @@ const
     'alxhpburyi',
     'jalaycalmp',
     'clojurermt'
-  );
-  wordsToSearchFor : TStrArray = (
-    'fortran',
-    'clojure'
-  );
-var
-  results : TSearchResultArray;
-begin
+  ];
+  wordsToSearchFor := ['fortran', 'clojure'];
   results := WordSearch.search(grid, wordsToSearchFor);
   // fortran
   TapAssertTrue(Self, 'Should locate multiple words', true, results[0].found);
@@ -314,16 +291,14 @@ end;
 
 // 29e6a6a5-f80c-48a6-8e68-05bbbe187a09
 procedure WordSearchTest.should_locate_a_single_word_written_right_to_left;
-const
-  grid : TStrArray = (
-    'rixilelhrs'
-  );
-  wordsToSearchFor : TStrArray = (
-    'elixir'
-  );
 var
+  grid, wordsToSearchFor : TStrArray;
   results : TSearchResultArray;
 begin
+  grid := [
+    'rixilelhrs'
+  ];
+  wordsToSearchFor := ['elixir'];
   results := WordSearch.search(grid, wordsToSearchFor);
   // elixir
   TapAssertTrue(Self, 'Should locate a single word written right to left', true, results[0].found);
@@ -335,8 +310,11 @@ end;
 
 // 3cf34428-b43f-48b6-b332-ea0b8836011d
 procedure WordSearchTest.should_locate_multiple_words_written_in_different_horizontal_directions;
-const
-  grid : TStrArray = (
+var
+  grid, wordsToSearchFor : TStrArray;
+  results : TSearchResultArray;
+begin
+  grid := [
     'jefblpepre',
     'camdcimgtc',
     'oivokprjsm',
@@ -347,14 +325,8 @@ const
     'alxhpburyi',
     'jalaycalmp',
     'clojurermt'
-  );
-  wordsToSearchFor : TStrArray = (
-    'elixir',
-    'clojure'
-  );
-var
-  results : TSearchResultArray;
-begin
+  ];
+  wordsToSearchFor := ['elixir', 'clojure'];
   results := WordSearch.search(grid, wordsToSearchFor);
   // elixir
   TapAssertTrue(Self, 'Should locate multiple words written in different horizontal directions', true, results[0].found);
@@ -372,8 +344,11 @@ end;
 
 // 2c8cd344-a02f-464b-93b6-8bf1bd890003
 procedure WordSearchTest.should_locate_words_written_top_to_bottom;
-const
-  grid : TStrArray = (
+var
+  grid, wordsToSearchFor : TStrArray;
+  results : TSearchResultArray;
+begin
+  grid := [
     'jefblpepre',
     'camdcimgtc',
     'oivokprjsm',
@@ -384,15 +359,8 @@ const
     'alxhpburyi',
     'jalaycalmp',
     'clojurermt'
-  );
-  wordsToSearchFor : TStrArray = (
-    'clojure',
-    'elixir',
-    'ecmascript'
-  );
-var
-  results : TSearchResultArray;
-begin
+  ];
+  wordsToSearchFor := ['clojure', 'elixir', 'ecmascript'];
   results := WordSearch.search(grid, wordsToSearchFor);
   // clojure
   TapAssertTrue(Self, 'Should locate words written top to bottom', true, results[0].found);
@@ -416,8 +384,11 @@ end;
 
 // 9ee1e43d-e59d-4c32-9a5f-6a22d4a1550f
 procedure WordSearchTest.should_locate_words_written_bottom_to_top;
-const
-  grid : TStrArray = (
+var
+  grid, wordsToSearchFor : TStrArray;
+  results : TSearchResultArray;
+begin
+  grid := [
     'jefblpepre',
     'camdcimgtc',
     'oivokprjsm',
@@ -428,16 +399,8 @@ const
     'alxhpburyi',
     'jalaycalmp',
     'clojurermt'
-  );
-  wordsToSearchFor : TStrArray = (
-    'clojure',
-    'elixir',
-    'ecmascript',
-    'rust'
-  );
-var
-  results : TSearchResultArray;
-begin
+  ];
+  wordsToSearchFor := ['clojure', 'elixir', 'ecmascript', 'rust'];
   results := WordSearch.search(grid, wordsToSearchFor);
   // clojure
   TapAssertTrue(Self, 'Should locate words written bottom to top', true, results[0].found);
@@ -467,8 +430,11 @@ end;
 
 // 6a21a676-f59e-4238-8e88-9f81015afae9
 procedure WordSearchTest.should_locate_words_written_top_left_to_bottom_right;
-const
-  grid : TStrArray = (
+var
+  grid, wordsToSearchFor : TStrArray;
+  results : TSearchResultArray;
+begin
+  grid := [
     'jefblpepre',
     'camdcimgtc',
     'oivokprjsm',
@@ -479,17 +445,8 @@ const
     'alxhpburyi',
     'jalaycalmp',
     'clojurermt'
-  );
-  wordsToSearchFor : TStrArray = (
-    'clojure',
-    'elixir',
-    'ecmascript',
-    'rust',
-    'java'
-  );
-var
-  results : TSearchResultArray;
-begin
+  ];
+  wordsToSearchFor := ['clojure', 'elixir', 'ecmascript', 'rust', 'java'];
   results := WordSearch.search(grid, wordsToSearchFor);
   // clojure
   TapAssertTrue(Self, 'Should locate words written top left to bottom right', true, results[0].found);
@@ -525,8 +482,11 @@ end;
 
 // c9125189-1861-4b0d-a14e-ba5dab29ca7c
 procedure WordSearchTest.should_locate_words_written_bottom_right_to_top_left;
-const
-  grid : TStrArray = (
+var
+  grid, wordsToSearchFor : TStrArray;
+  results : TSearchResultArray;
+begin
+  grid := [
     'jefblpepre',
     'camdcimgtc',
     'oivokprjsm',
@@ -537,18 +497,8 @@ const
     'alxhpburyi',
     'jalaycalmp',
     'clojurermt'
-  );
-  wordsToSearchFor : TStrArray = (
-    'clojure',
-    'elixir',
-    'ecmascript',
-    'rust',
-    'java',
-    'lua'
-  );
-var
-  results : TSearchResultArray;
-begin
+  ];
+  wordsToSearchFor := ['clojure', 'elixir', 'ecmascript', 'rust', 'java', 'lua'];
   results := WordSearch.search(grid, wordsToSearchFor);
   // clojure
   TapAssertTrue(Self, 'Should locate words written bottom right to top left', true, results[0].found);
@@ -590,8 +540,11 @@ end;
 
 // b19e2149-7fc5-41ec-a8a9-9bc6c6c38c40
 procedure WordSearchTest.should_locate_words_written_bottom_left_to_top_right;
-const
-  grid : TStrArray = (
+var
+  grid, wordsToSearchFor : TStrArray;
+  results : TSearchResultArray;
+begin
+  grid := [
     'jefblpepre',
     'camdcimgtc',
     'oivokprjsm',
@@ -602,19 +555,8 @@ const
     'alxhpburyi',
     'jalaycalmp',
     'clojurermt'
-  );
-  wordsToSearchFor : TStrArray = (
-    'clojure',
-    'elixir',
-    'ecmascript',
-    'rust',
-    'java',
-    'lua',
-    'lisp'
-  );
-var
-  results : TSearchResultArray;
-begin
+  ];
+  wordsToSearchFor := ['clojure', 'elixir', 'ecmascript', 'rust', 'java', 'lua', 'lisp'];
   results := WordSearch.search(grid, wordsToSearchFor);
   // clojure
   TapAssertTrue(Self, 'Should locate words written bottom left to top right', true, results[0].found);
@@ -662,8 +604,11 @@ end;
 
 // 69e1d994-a6d7-4e24-9b5a-db76751c2ef8
 procedure WordSearchTest.should_locate_words_written_top_right_to_bottom_left;
-const
-  grid : TStrArray = (
+var
+  grid, wordsToSearchFor : TStrArray;
+  results : TSearchResultArray;
+begin
+  grid := [
     'jefblpepre',
     'camdcimgtc',
     'oivokprjsm',
@@ -674,20 +619,8 @@ const
     'alxhpburyi',
     'jalaycalmp',
     'clojurermt'
-  );
-  wordsToSearchFor : TStrArray = (
-    'clojure',
-    'elixir',
-    'ecmascript',
-    'rust',
-    'java',
-    'lua',
-    'lisp',
-    'ruby'
-  );
-var
-  results : TSearchResultArray;
-begin
+  ];
+  wordsToSearchFor := ['clojure', 'elixir', 'ecmascript', 'rust', 'java', 'lua', 'lisp', 'ruby'];
   results := WordSearch.search(grid, wordsToSearchFor);
   // clojure
   TapAssertTrue(Self, 'Should locate words written top right to bottom left', true, results[0].found);
@@ -741,8 +674,11 @@ end;
 
 // 695531db-69eb-463f-8bad-8de3bf5ef198
 procedure WordSearchTest.should_fail_to_locate_a_word_that_is_not_in_the_puzzle;
-const
-  grid : TStrArray = (
+var
+  grid, wordsToSearchFor : TStrArray;
+  results : TSearchResultArray;
+begin
+  grid := [
     'jefblpepre',
     'camdcimgtc',
     'oivokprjsm',
@@ -753,21 +689,8 @@ const
     'alxhpburyi',
     'jalaycalmp',
     'clojurermt'
-  );
-  wordsToSearchFor : TStrArray = (
-    'clojure',
-    'elixir',
-    'ecmascript',
-    'rust',
-    'java',
-    'lua',
-    'lisp',
-    'ruby',
-    'haskell'
-  );
-var
-  results : TSearchResultArray;
-begin
+  ];
+  wordsToSearchFor := ['clojure', 'elixir', 'ecmascript', 'rust', 'java', 'lua', 'lisp', 'ruby', 'haskell'];
   results := WordSearch.search(grid, wordsToSearchFor);
   // clojure
   TapAssertTrue(Self, 'Should fail to locate a word that is not in the puzzle', true, results[0].found);
@@ -823,20 +746,15 @@ end;
 
 // fda5b937-6774-4a52-8f89-f64ed833b175
 procedure WordSearchTest.should_fail_to_locate_words_that_are_not_on_horizontal_vertical_or_diagonal_lines;
-const
-  grid : TStrArray = (
-    'abc',
-    'def'
-  );
-  wordsToSearchFor : TStrArray = (
-    'aef',
-    'ced',
-    'abf',
-    'cbd'
-  );
 var
+  grid, wordsToSearchFor : TStrArray;
   results : TSearchResultArray;
 begin
+  grid := [
+    'abc',
+    'def'
+  ];
+  wordsToSearchFor := ['aef', 'ced', 'abf', 'cbd'];
   results := WordSearch.search(grid, wordsToSearchFor);
   // aef
   TapAssertTrue(Self, 'Should fail to locate words that are not on horizontal, vertical, or diagonal lines', false, results[0].found);
@@ -850,17 +768,15 @@ end;
 
 // 5b6198eb-2847-4e2f-8efe-65045df16bd3
 procedure WordSearchTest.should_not_concatenate_different_lines_to_find_a_horizontal_word;
-const
-  grid : TStrArray = (
-    'abceli',
-    'xirdfg'
-  );
-  wordsToSearchFor : TStrArray = (
-    'elixir'
-  );
 var
+  grid, wordsToSearchFor : TStrArray;
   results : TSearchResultArray;
 begin
+  grid := [
+    'abceli',
+    'xirdfg'
+  ];
+  wordsToSearchFor := ['elixir'];
   results := WordSearch.search(grid, wordsToSearchFor);
   // elixir
   TapAssertTrue(Self, 'Should not concatenate different lines to find a horizontal word', false, results[0].found);
@@ -868,16 +784,14 @@ end;
 
 // eba44139-a34f-4a92-98e1-bd5f259e5769
 procedure WordSearchTest.should_not_wrap_around_horizontally_to_find_a_word;
-const
-  grid : TStrArray = (
-    'silabcdefp'
-  );
-  wordsToSearchFor : TStrArray = (
-    'lisp'
-  );
 var
+  grid, wordsToSearchFor : TStrArray;
   results : TSearchResultArray;
 begin
+  grid := [
+    'silabcdefp'
+  ];
+  wordsToSearchFor := ['lisp'];
   results := WordSearch.search(grid, wordsToSearchFor);
   // lisp
   TapAssertTrue(Self, 'Should not wrap around horizontally to find a word', false, results[0].found);
@@ -885,8 +799,11 @@ end;
 
 // cd1f0fa8-76af-4167-b105-935f78364dac
 procedure WordSearchTest.should_not_wrap_around_vertically_to_find_a_word;
-const
-  grid : TStrArray = (
+var
+  grid, wordsToSearchFor : TStrArray;
+  results : TSearchResultArray;
+begin
+  grid := [
     's',
     'u',
     'r',
@@ -894,13 +811,8 @@ const
     'b',
     'c',
     't'
-  );
-  wordsToSearchFor : TStrArray = (
-    'rust'
-  );
-var
-  results : TSearchResultArray;
-begin
+  ];
+  wordsToSearchFor := ['rust'];
   results := WordSearch.search(grid, wordsToSearchFor);
   // rust
   TapAssertTrue(Self, 'Should not wrap around vertically to find a word', false, results[0].found);

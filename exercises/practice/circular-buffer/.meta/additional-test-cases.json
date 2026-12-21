@@ -1,0 +1,98 @@
+[
+  {
+    "description": "can write and read a string",
+    "property": "run",
+    "input": {
+      "capacity": 1,
+      "operations": [
+        {
+          "operation": "write",
+          "item": "hello",
+          "should_succeed": true
+        },
+        {
+          "operation": "read",
+          "should_succeed": true,
+          "expected": "hello"
+        }
+      ]
+    },
+    "expected": {}
+  },
+  {
+    "description": "string full buffer cant be written to",
+    "property": "run",
+    "input": {
+      "capacity": 1,
+      "operations": [
+        {
+          "operation": "write",
+          "item": "hello",
+          "should_succeed": true
+        },
+        {
+          "operation": "write",
+          "item": "world",
+          "should_succeed": false
+        }
+      ]
+    },
+    "expected": {}
+  },
+  {
+    "description": "overwrite replaces oldest string on full buffer",
+    "property": "run",
+    "input": {
+      "capacity": 2,
+      "operations": [
+        {
+          "operation": "write",
+          "item": "one",
+          "should_succeed": true
+        },
+        {
+          "operation": "write",
+          "item": "two",
+          "should_succeed": true
+        },
+        {
+          "operation": "overwrite",
+          "item": "three"
+        },
+        {
+          "operation": "read",
+          "should_succeed": true,
+          "expected": "two"
+        },
+        {
+          "operation": "read",
+          "should_succeed": true,
+          "expected": "three"
+        }
+      ]
+    },
+    "expected": {}
+  },
+  {
+    "description": "string buffer can be cleared",
+    "property": "run",
+    "input": {
+      "capacity": 1,
+      "operations": [
+        {
+          "operation": "write",
+          "item": "hello",
+          "should_succeed": true
+        },
+        {
+          "operation": "clear"
+        },
+        {
+          "operation": "read",
+          "should_succeed": false
+        }
+      ]
+    },
+    "expected": {}
+  }
+]

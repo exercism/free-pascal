@@ -9,7 +9,7 @@ uses Classes, SysUtils, FPCUnit, TestRegistry, FPCUnitTestUtils;
 type
   TrinaryTest = class(TTestCase)
   published
-     procedure trinary_1_is_decimal_1;
+    procedure trinary_1_is_decimal_1;
   end;
 
 implementation

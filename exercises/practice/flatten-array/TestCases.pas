@@ -14,11 +14,11 @@ type
     procedure flattens_a_nested_array;
     procedure flattens_array_with_just_integers_present;
     procedure _5_level_nesting;
-    procedure _6_level_nesting;
+    procedure _5_level_nesting_with_multiple_nested_arrays;
     procedure null_values_are_omitted_from_the_final_result;
     procedure consecutive_null_values_at_the_front_of_the_array_are_omitted_from_the_final_result;
     procedure consecutive_null_values_in_the_middle_of_the_array_are_omitted_from_the_final_result;
-    procedure _6_level_nested_array_with_null_values;
+    procedure _4_level_nested_array_with_null_values;
     procedure all_values_in_nested_array_are_null;
   end;
 
@@ -100,58 +100,50 @@ end;
 
 // 8c71dabd-da60-422d-a290-4a571471fb14
 procedure FlattenArrayTest.empty;
-const
-  expect : TIntArray = ();
 var
   arr    : TIElements;
-  actual : TIntArray;
+  expect : TIntArray;
 begin
   arr := [];
-  actual := FlattenArray.flatten(arr);
-  TapAssertTrue(Self, 'empty', expect, actual);
+  expect := [];
+  TapAssertTrue(Self, 'empty', expect, FlattenArray.flatten(arr));
 end;
 
 // d268b919-963c-442d-9f07-82b93f1b518c
 procedure FlattenArrayTest.no_nesting;
-const
-  expect : TIntArray = (0, 1, 2);
 var
   arr    : TIElements;
-  actual : TIntArray;
+  expect : TIntArray;
 begin
   arr := [
     intEl(0),
     intEl(1),
     intEl(2)
   ];
-  actual := FlattenArray.flatten(arr);
-  TapAssertTrue(Self, 'no nesting', expect, actual);
+  expect := [0, 1, 2];
+  TapAssertTrue(Self, 'no nesting', expect, FlattenArray.flatten(arr));
 end;
 
 // 3f15bede-c856-479e-bb71-1684b20c6a30
 procedure FlattenArrayTest.flattens_a_nested_array;
-const
-  expect : TIntArray = ();
 var
   arr    : TIElements;
-  actual : TIntArray;
+  expect : TIntArray;
 begin
   arr := [
     arrEl([
       arrEl([])
     ])
   ];
-  actual := FlattenArray.flatten(arr);
-  TapAssertTrue(Self, 'flattens a nested array', expect, actual);
+  expect := [];
+  TapAssertTrue(Self, 'flattens a nested array', expect, FlattenArray.flatten(arr));
 end;
 
 // c84440cc-bb3a-48a6-862c-94cf23f2815d
 procedure FlattenArrayTest.flattens_array_with_just_integers_present;
-const
-  expect : TIntArray = (1, 2, 3, 4, 5, 6, 7, 8);
 var
   arr    : TIElements;
-  actual : TIntArray;
+  expect : TIntArray;
 begin
   arr := [
     intEl(1),
@@ -165,17 +157,15 @@ begin
     ]),
     intEl(8)
   ];
-  actual := FlattenArray.flatten(arr);
-  TapAssertTrue(Self, 'flattens array with just integers present', expect, actual);
+  expect := [1, 2, 3, 4, 5, 6, 7, 8];
+  TapAssertTrue(Self, 'flattens array with just integers present', expect, FlattenArray.flatten(arr));
 end;
 
 // d3d99d39-6be5-44f5-a31d-6037d92ba34f
 procedure FlattenArrayTest._5_level_nesting;
-const
-  expect : TIntArray = (0, 2, 2, 3, 8, 100, 4, 50, -2);
 var
   arr    : TIElements;
-  actual : TIntArray;
+  expect : TIntArray;
 begin
   arr := [
     intEl(0),
@@ -198,17 +188,15 @@ begin
     ]),
     intEl(-2)
   ];
-  actual := FlattenArray.flatten(arr);
-  TapAssertTrue(Self, '5 level nesting', expect, actual);
+  expect := [0, 2, 2, 3, 8, 100, 4, 50, -2];
+  TapAssertTrue(Self, '5 level nesting', expect, FlattenArray.flatten(arr));
 end;
 
 // d572bdba-c127-43ed-bdcd-6222ac83d9f7
-procedure FlattenArrayTest._6_level_nesting;
-const
-  expect : TIntArray = (1, 2, 3, 4, 5, 6, 7, 8);
+procedure FlattenArrayTest._5_level_nesting_with_multiple_nested_arrays;
 var
   arr    : TIElements;
-  actual : TIntArray;
+  expect : TIntArray;
 begin
   arr := [
     intEl(1),
@@ -232,51 +220,45 @@ begin
     ]),
     intEl(8)
   ];
-  actual := FlattenArray.flatten(arr);
-  TapAssertTrue(Self, '6 level nesting', expect, actual);
+  expect := [1, 2, 3, 4, 5, 6, 7, 8];
+  TapAssertTrue(Self, '5 level nesting with multiple nested arrays', expect, FlattenArray.flatten(arr));
 end;
 
 // 0705a8e5-dc86-4cec-8909-150c5e54fa9c
 procedure FlattenArrayTest.null_values_are_omitted_from_the_final_result;
-const
-  expect : TIntArray = (1, 2);
 var
   arr    : TIElements;
-  actual : TIntArray;
+  expect : TIntArray;
 begin
   arr := [
     intEl(1),
     intEl(2),
     nil
   ];
-  actual := FlattenArray.flatten(arr);
-  TapAssertTrue(Self, 'null values are omitted from the final result', expect, actual);
+  expect := [1, 2];
+  TapAssertTrue(Self, 'null values are omitted from the final result', expect, FlattenArray.flatten(arr));
 end;
 
 // bc72da10-5f55-4ada-baf3-50e4da02ec8e
 procedure FlattenArrayTest.consecutive_null_values_at_the_front_of_the_array_are_omitted_from_the_final_result;
-const
-  expect : TIntArray = (3);
 var
   arr    : TIElements;
-  actual : TIntArray;
+  expect : TIntArray;
 begin
   arr := [
     nil,
     nil,
     intEl(3)
   ];
-  actual := FlattenArray.flatten(arr);
-  TapAssertTrue(Self, 'consecutive null values at the front of the array are omitted from the final result', expect, actual);
+  expect := [3];
+  TapAssertTrue(Self, 'consecutive null values at the front of the array are omitted from the final result', expect, FlattenArray.flatten(arr));
 end;
 
 // 6991836d-0d9b-4703-80a0-3f1f23eb5981
 procedure FlattenArrayTest.consecutive_null_values_in_the_middle_of_the_array_are_omitted_from_the_final_result;
-const
-  expect : TIntArray = (1, 4);
 var
   arr    : TIElements;
-  actual : TIntArray;
+  expect : TIntArray;
 begin
   arr := [
     intEl(1),
@@ -284,17 +266,15 @@ begin
     nil,
     intEl(4)
   ];
-  actual := FlattenArray.flatten(arr);
-  TapAssertTrue(Self, 'consecutive null values in the middle of the array are omitted from the final result', expect, actual);
+  expect := [1, 4];
+  TapAssertTrue(Self, 'consecutive null values in the middle of the array are omitted from the final result', expect, FlattenArray.flatten(arr));
 end;
 
 // dc90a09c-5376-449c-a7b3-c2d20d540069
-procedure FlattenArrayTest._6_level_nested_array_with_null_values;
-const
-  expect : TIntArray = (0, 2, 2, 3, 8, 100, -2);
+procedure FlattenArrayTest._4_level_nested_array_with_null_values;
 var
   arr    : TIElements;
-  actual : TIntArray;
+  expect : TIntArray;
 begin
   arr := [
     intEl(0),
@@ -319,17 +299,15 @@ begin
     ]),
     intEl(-2)
   ];
-  actual := FlattenArray.flatten(arr);
-  TapAssertTrue(Self, '6 level nested array with null values', expect, actual);
+  expect := [0, 2, 2, 3, 8, 100, -2];
+  TapAssertTrue(Self, '4 level nested array with null values', expect, FlattenArray.flatten(arr));
 end;
 
 // 51f5d9af-8f7f-4fb5-a156-69e8282cb275
 procedure FlattenArrayTest.all_values_in_nested_array_are_null;
-const
-  expect : TIntArray = ();
 var
   arr    : TIElements;
-  actual : TIntArray;
+  expect : TIntArray;
 begin
   arr := [
     nil,
@@ -351,8 +329,8 @@ begin
     ]),
     nil
   ];
-  actual := FlattenArray.flatten(arr);
-  TapAssertTrue(Self, 'all values in nested array are null', expect, actual);
+  expect := [];
+  TapAssertTrue(Self, 'all values in nested array are null', expect, FlattenArray.flatten(arr));
 end;
 
 initialization

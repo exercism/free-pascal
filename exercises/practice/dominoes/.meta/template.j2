@@ -1,0 +1,13 @@
+{% import "macros.j2" as m with context %}
+{{ m.header() }}
+{% for case in cases %}
+{% call m.test(case) %}
+var
+  stones : TIntArray2D;
+begin
+  stones := {{ case.input.dominoes | pas }};
+  {{ m.check(case, "Dominoes.canChain(stones)") }}
+end;
+{% endcall %}
+{% endfor %}
+{{ m.footer() }}

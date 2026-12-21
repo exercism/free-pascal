@@ -1,0 +1,7 @@
+{% import "macros.j2" as m with context %}
+{{ m.header() }}
+{% for case in cases %}
+{% set label = case.expected.value ~ " " ~ case.expected.unit %}
+{{ m.expect(case, "ResistorColorTrio.resistance(" ~ case.input.colors | pas ~ ")", label | pas) }}
+{% endfor %}
+{{ m.footer() }}

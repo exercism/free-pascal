@@ -1,0 +1,49 @@
+{% import "macros.j2" as m with context %}
+{{ m.header() }}
+function PointsToStr(const points : TPoints) : string;
+var
+  i : integer;
+begin
+  result := '[';
+  for i := 0 to high(points) do
+  begin
+    if i > 0 then result := result + ', ';
+    result := result + '(' + IntToStr(points[i].row) + ', ' + IntToStr(points[i].column) + ')';
+  end;
+  result := result + ']';
+end;
+
+procedure TapAssertPoints(
+  ACase          : TTestCase;
+  const AMessage : string;
+  const expect   : TPoints;
+  const actual   : TPoints
+);
+var
+  JsonMsg : string;
+begin
+  JsonMsg := EncodeJsonMessage(AMessage, PointsToStr(expect), PointsToStr(actual));
+  ACase.AssertTrue(JsonMsg, PointsToStr(expect) = PointsToStr(actual));
+end;
+
+{% for case in cases %}
+{% call m.test(case) %}
+{# Typed constants, because a record has no literal to use in an assignment. #}
+const
+  matrix : TMatrix = (
+{%- for row in case.input.matrix %}
+({{ row | join(", ") }}){{ ", " if not loop.last }}
+{%- endfor %}
+);
+{# The points are expected in order of row, then column. #}
+  expect : TPoints = (
+{%- for point in case.expected | sort(attribute="row,column") %}
+(row: {{ point.row }}; column: {{ point.column }}){{ ", " if not loop.last }}
+{%- endfor %}
+);
+begin
+  TapAssertPoints(Self, {{ case.description | pas_str }}, expect, SaddlePoints.saddlePoints(matrix));
+end;
+{% endcall %}
+{% endfor %}
+{{ m.footer() }}

@@ -1,0 +1,34 @@
+{% import "macros.j2" as m with context %}
+{{ m.header() }}
+{% for case in cases %}
+{% call m.test(case) %}
+var
+  grid, wordsToSearchFor : TStrArray;
+  results : TSearchResultArray;
+begin
+  grid := [
+{% for row in case.input.grid %}
+    {{ row | pas }}{{ "," if not loop.last }}
+{% endfor %}
+  ];
+  wordsToSearchFor := {{ case.input.wordsToSearchFor | pas }};
+  results := WordSearch.search(grid, wordsToSearchFor);
+{# results[i] is the result for the i-th word; a word that is not found is null in the canonical data. #}
+{% for word in case.input.wordsToSearchFor %}
+{% set location = case.expected[word] %}
+{% set result = "results[" ~ loop.index0 ~ "]" %}
+  // {{ word }}
+{% if location is none %}
+  {{ m.check(case, result ~ ".found", "false") }}
+{% else %}
+  {{ m.check(case, result ~ ".found", "true") }}
+  {{ m.check(case, result ~ ".start.row", location.start.row) }}
+  {{ m.check(case, result ~ ".start.column", location.start.column) }}
+  {{ m.check(case, result ~ ".finish.row", location.end.row) }}
+  {{ m.check(case, result ~ ".finish.column", location.end.column) }}
+{% endif %}
+{% endfor %}
+end;
+{% endcall %}
+{% endfor %}
+{{ m.footer() }}

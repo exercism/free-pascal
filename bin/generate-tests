@@ -1,0 +1,292 @@
+#!/usr/bin/env python3
+"""Generate practice exercise test files from problem-specifications.
+
+For every practice exercise with a `.meta/template.j2`, this reads the
+exercise's canonical-data.json, keeps the cases that `.meta/tests.toml`
+includes, appends any track-specific cases from
+`.meta/additional-test-cases.json`, and renders the template to the
+exercise's test file (as named in `.meta/config.json`).
+
+The shared macros and the Pascal literal filters are documented in
+generator/README.md.
+
+Usage:
+    bin/generate-tests                  generate every exercise with a template
+    bin/generate-tests leap hamming     generate the named exercises
+    bin/generate-tests --check          fail if any test file is out of date
+
+problem-specifications is read, without any network access, from
+--spec-path, from $PROBLEM_SPECIFICATIONS, or from configlet's cache
+(`bin/configlet info -o -v d` shows where that is; any `bin/configlet sync`
+run fills it).
+"""
+
+import argparse
+import difflib
+import json
+import os
+import re
+import sys
+import tomllib
+from pathlib import Path
+
+try:
+    import jinja2
+except ModuleNotFoundError:
+    sys.exit("bin/generate-tests needs Jinja2: pip install -r generator/requirements.txt")
+
+TRACK = Path(__file__).resolve().parent.parent
+PRACTICE = TRACK / "exercises" / "practice"
+GENERATOR = TRACK / "generator"
+
+class GeneratorError(Exception):
+    pass
+
+
+# --------------------------------------------------------------------------
+# Locating and reading the data
+
+
+def find_problem_specifications(explicit):
+    candidates = []
+    if explicit:
+        candidates.append(Path(explicit))
+    if os.environ.get("PROBLEM_SPECIFICATIONS"):
+        candidates.append(Path(os.environ["PROBLEM_SPECIFICATIONS"]))
+    cache = os.environ.get("XDG_CACHE_HOME") or Path.home() / ".cache"
+    candidates.append(Path(cache) / "exercism" / "configlet" / "problem-specifications")
+    for path in candidates:
+        if (path / "exercises").is_dir():
+            return path
+    raise GeneratorError(
+        "could not find problem-specifications; run `bin/fetch-configlet && "
+        "bin/configlet sync` to populate configlet's cache, or pass --spec-path"
+    )
+
+
+def read_json(path):
+    with open(path, encoding="utf-8") as handle:
+        return json.load(handle)
+
+
+def flatten(cases, groups=()):
+    """Yield (group descriptions, leaf case) for nested canonical cases."""
+    for case in cases:
+        if "cases" in case:
+            yield from flatten(case["cases"], groups + (case["description"],))
+        else:
+            yield groups, case
+
+
+def prepare(case, groups, additional):
+    """Copy a leaf case and add the fields every template can rely on."""
+    case = dict(case)
+    for key in ("description", "property", "input", "expected"):
+        if key not in case:
+            raise GeneratorError(f"case {case.get('description')!r} has no {key!r}")
+    expected = case["expected"]
+    case["groups"] = list(groups)
+    case["full_description"] = " -> ".join([*groups, case["description"]])
+    case["uuid"] = case.get("uuid")
+    case["scenarios"] = case.get("scenarios", [])
+    case["additional"] = additional
+    case["is_error"] = isinstance(expected, dict) and "error" in expected
+    case["error"] = expected["error"] if case["is_error"] else None
+    return case
+
+
+def load_cases(specs, exercise):
+    slug = exercise.name
+    canonical_path = specs / "exercises" / slug / "canonical-data.json"
+    additional_path = exercise / ".meta" / "additional-test-cases.json"
+    tests_path = exercise / ".meta" / "tests.toml"
+
+    canonical = read_json(canonical_path) if canonical_path.exists() else None
+    if canonical is None and not additional_path.exists():
+        raise GeneratorError(
+            f"no canonical data at {canonical_path} and no {additional_path.name}"
+        )
+
+    cases = []
+    if canonical is not None:
+        if not tests_path.exists():
+            raise GeneratorError(f"{tests_path} is missing; run bin/configlet sync --tests")
+        with open(tests_path, "rb") as handle:
+            tests = tomllib.load(handle)
+        unknown = []
+        for groups, case in flatten(canonical["cases"]):
+            entry = tests.get(case["uuid"])
+            if entry is None:
+                unknown.append(case["uuid"])
+            elif entry.get("include", True):
+                cases.append(prepare(case, groups, additional=False))
+        # A case that an included case reimplements is superseded by it.
+        superseded = {case.get("reimplements") for case in cases}
+        cases = [case for case in cases if case["uuid"] not in superseded]
+        if unknown:
+            print(
+                f"  {slug}: {len(unknown)} canonical case(s) not in tests.toml; "
+                f"run bin/configlet sync --tests --exercise {slug}",
+                file=sys.stderr,
+            )
+
+    if additional_path.exists():
+        additional = read_json(additional_path)
+        if isinstance(additional, dict):
+            additional = additional.get("cases", [])
+        for groups, case in flatten(additional):
+            cases.append(prepare(case, groups, additional=True))
+
+    return canonical, cases
+
+
+# --------------------------------------------------------------------------
+# Filters: JSON values to Pascal source
+
+
+def pas_str(value):
+    """A Pascal string literal: quotes are doubled, and control characters
+    are written as character codes, as in 'one'#10'two'."""
+    if not isinstance(value, str):
+        raise GeneratorError(f"pas_str needs a string, got {value!r}")
+    parts = re.split(r"([\x00-\x1f\x7f])", value)
+    out = "".join(
+        f"#{ord(part)}" if i % 2 else "'" + part.replace("'", "''") + "'"
+        for i, part in enumerate(parts)
+        if part or len(parts) == 1
+    )
+    return out
+
+
+def pas(value):
+    """A JSON value as a Pascal literal: booleans, numbers, strings, and
+    lists of these as an array constructor, [1, 2, 3]. null and objects have
+    no one Pascal form, so a template spells those out itself."""
+    if isinstance(value, bool):
+        return "true" if value else "false"
+    if isinstance(value, (int, float)):
+        return repr(value)
+    if isinstance(value, str):
+        return pas_str(value)
+    if isinstance(value, list):
+        return "[" + ", ".join(pas(v) for v in value) + "]"
+    raise GeneratorError(f"no Pascal literal for {value!r}")
+
+
+def identifier(text):
+    """A description as a Pascal identifier: `Don't stop` to `dont_stop`."""
+    name = re.sub(r"[^a-z0-9]+", "_", text.lower().replace("'", "")).strip("_")
+    return "_" + name if name[:1].isdigit() else name
+
+
+def name_cases(cases):
+    """Give each case the `name` of its test procedure: its description as
+    an identifier, or its full description where that is not unique."""
+    names = [identifier(case["description"]) for case in cases]
+    for case, name in zip(cases, names):
+        if names.count(name) > 1:
+            name = identifier(case["full_description"])
+        case["name"] = name
+    names = [case["name"] for case in cases]
+    for name in names:
+        if not name or names.count(name) > 1:
+            raise GeneratorError(f"test name {name!r} is empty or not unique")
+        if len(name) > 127:
+            raise GeneratorError(f"test name {name!r} is longer than 127 characters")
+
+
+# --------------------------------------------------------------------------
+# Rendering
+
+
+def environment(exercise):
+    env = jinja2.Environment(
+        loader=jinja2.FileSystemLoader([exercise / ".meta", GENERATOR]),
+        trim_blocks=True,
+        lstrip_blocks=True,
+        keep_trailing_newline=True,
+        undefined=jinja2.StrictUndefined,
+    )
+    for f in (pas, pas_str, identifier):
+        env.filters[f.__name__] = f
+    env.tests["error"] = lambda case: case["is_error"]
+    return env
+
+
+def tidy(text):
+    """Strip trailing whitespace and collapse runs of blank lines, so that
+    templates can be written for readability rather than exact spacing."""
+    text = "\n".join(line.rstrip() for line in text.strip("\n").splitlines())
+    return re.sub(r"\n{3,}", "\n\n", text) + "\n"
+
+
+def render(specs, exercise):
+    config = read_json(exercise / ".meta" / "config.json")
+    canonical, cases = load_cases(specs, exercise)
+    name_cases(cases)
+    context = {
+        "slug": exercise.name,
+        "unit": Path(config["files"]["solution"][0]).stem,
+        "cases": cases,
+    }
+    template = environment(exercise).get_template("template.j2")
+    test_file = exercise / config["files"]["test"][0]
+    return test_file, tidy(template.render(context)), len(cases)
+
+
+def exercises_to_generate(names):
+    if not names:
+        return sorted(p.parent.parent for p in PRACTICE.glob("*/.meta/template.j2"))
+    out = []
+    for name in names:
+        path = PRACTICE / Path(name).name
+        if not (path / ".meta" / "template.j2").exists():
+            raise GeneratorError(f"{path.relative_to(TRACK)}/.meta/template.j2 does not exist")
+        out.append(path)
+    return out
+
+
+def main():
+    parser = argparse.ArgumentParser(
+        description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter
+    )
+    parser.add_argument("exercises", nargs="*", help="exercise slugs (default: all with a template)")
+    parser.add_argument("--check", action="store_true",
+                        help="report test files that differ from what would be generated")
+    parser.add_argument("-p", "--spec-path", help="path to a problem-specifications clone")
+    args = parser.parse_args()
+
+    try:
+        specs = find_problem_specifications(args.spec_path)
+        exercises = exercises_to_generate(args.exercises)
+    except GeneratorError as error:
+        sys.exit(f"bin/generate-tests: {error}")
+
+    failed = False
+    for exercise in exercises:
+        slug = exercise.name
+        try:
+            test_file, text, count = render(specs, exercise)
+        except Exception as error:  # a template can fail in any way
+            print(f"  {slug}: {type(error).__name__}: {error}", file=sys.stderr)
+            failed = True
+            continue
+        old = test_file.read_text(encoding="utf-8") if test_file.exists() else ""
+        rel = test_file.relative_to(TRACK)
+        if args.check:
+            if old != text:
+                failed = True
+                print(f"  {slug}: {rel} is out of date", file=sys.stderr)
+                sys.stderr.writelines(difflib.unified_diff(
+                    old.splitlines(True), text.splitlines(True),
+                    f"{rel} (current)", f"{rel} (generated)"))
+        elif old != text:
+            test_file.write_text(text, encoding="utf-8")
+            print(f"  {slug}: wrote {rel} ({count} cases)")
+        else:
+            print(f"  {slug}: up to date ({count} cases)")
+    return 1 if failed else 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

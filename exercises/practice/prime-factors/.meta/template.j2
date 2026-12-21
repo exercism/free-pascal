@@ -1,0 +1,13 @@
+{% import "macros.j2" as m with context %}
+{{ m.header() }}
+{% for case in cases %}
+{% call m.test(case) %}
+var
+  expect : TIntArray;
+begin
+  expect := {{ case.expected | pas }};
+  {{ m.check(case, "PrimeFactors.factors(" ~ case.input.value ~ ")", "expect") }}
+end;
+{% endcall %}
+{% endfor %}
+{{ m.footer() }}

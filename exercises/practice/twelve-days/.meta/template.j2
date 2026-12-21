@@ -1,0 +1,7 @@
+{% import "macros.j2" as m with context %}
+{{ m.header() }}
+{% for case in cases %}
+{# The expected verses are joined into one string, one verse per line. #}
+{{ m.expect(case, "TwelveDays.recite(" ~ case.input.startVerse ~ ", " ~ case.input.endVerse ~ ")", case.expected | join("\n") | pas) }}
+{% endfor %}
+{{ m.footer() }}

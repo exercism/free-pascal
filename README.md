@@ -37,3 +37,8 @@ Basic linting finished successfully:
 - Required track docs are present
 - Required shared exercise docs are present
 ```
+
+## Generating tests
+
+`./bin/generate-tests` writes an exercise's `TestCases.pas` from the canonical data and the exercise's `.meta/template.j2`.
+See [generator/README.md](generator/README.md).

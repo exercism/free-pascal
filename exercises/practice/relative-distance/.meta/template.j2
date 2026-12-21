@@ -1,0 +1,21 @@
+{% import "macros.j2" as m with context %}
+{{ m.header() }}
+{% for case in cases %}
+{% call m.test(case) %}
+var
+  familyTree : TFamilyTree;
+begin
+  familyTree := TFamilyTree.Create;
+  try
+{% for parent, children in case.input.familyTree.items() %}
+    familyTree.Add({{ parent | pas }}, TStrArray.Create({{ children | map("pas") | join(", ") }}));
+{% endfor %}
+{# Unrelated individuals have no degree of separation (null), which is -1 here. #}
+    {{ m.check(case, "RelativeDistance.degreeOfSeparation(familyTree, " ~ case.input.personA | pas ~ ", " ~ case.input.personB | pas ~ ")", -1 if case.expected is none else case.expected) }}
+  finally
+    familyTree.Free;
+  end;
+end;
+{% endcall %}
+{% endfor %}
+{{ m.footer() }}

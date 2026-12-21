@@ -1,0 +1,16 @@
+{% import "macros.j2" as m with context %}
+{{ m.header() }}
+{% for case in cases %}
+{% call m.test(case) %}
+const
+  strings : TStrArray = (
+{% for row in case.input.strings %}
+    {{ row | pas }}{{ "," if not loop.last }}
+{% endfor %}
+  );
+begin
+  {{ m.check(case, "Rectangles.rectangles(strings)") }}
+end;
+{% endcall %}
+{% endfor %}
+{{ m.footer() }}

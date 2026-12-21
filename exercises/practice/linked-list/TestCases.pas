@@ -39,24 +39,24 @@ uses LinkedList;
 type
   TIntFunctionPtr = function: Integer of object;
 
-procedure TapAssertExpectionMessage(
-  ACase             : TTestCase       ;
-  const AMessage    : string          ;
-  const expected    : string          ;
-  const command     : TIntFunctionPtr
+procedure TapAssertExceptionMessage(
+  ACase          : TTestCase;
+  const AMessage : string;
+  const Expected : string;
+  const command : TIntFunctionPtr
 );
 var
   JsonMsg : string;
-  actual  : string;
+  Actual  : string;
 begin
-  actual := '';
+  Actual := '';
   try
     command;
   except
-    on E: Exception do actual := E.Message;
+    on E: Exception do Actual := E.Message;
   end;
-  JsonMsg := EncodeJsonMessage(AMessage, expected, actual);
-  ACase.AssertTrue(JsonMsg, expected = actual);
+  JsonMsg := EncodeJsonMessage(AMessage, Expected, Actual);
+  ACase.AssertTrue(JsonMsg, Expected = Actual);
 end;
 
 // 7f7e3987-b954-41b8-8084-99beca08752c
@@ -189,8 +189,8 @@ begin
   list.Pop;
   list.Pop;
   list.Push(47);
-  TapAssertTrue(Self, 'popping to empty doesnt break the list', 1, list.Count);
-  TapAssertTrue(Self, 'popping to empty doesnt break the list', 47, list.Pop);
+  TapAssertTrue(Self, 'popping to empty doesn''t break the list', 1, list.Count);
+  TapAssertTrue(Self, 'popping to empty doesn''t break the list', 47, list.Pop);
   list.Free;
 end;
 
@@ -205,8 +205,8 @@ begin
   list.Shift;
   list.Shift;
   list.Push(47);
-  TapAssertTrue(Self, 'shifting to empty doesnt break the list', 1, list.Count);
-  TapAssertTrue(Self, 'shifting to empty doesnt break the list', 47, list.Shift);
+  TapAssertTrue(Self, 'shifting to empty doesn''t break the list', 1, list.Count);
+  TapAssertTrue(Self, 'shifting to empty doesn''t break the list', 47, list.Shift);
   list.Free;
 end;
 
@@ -333,7 +333,7 @@ var
   list : TLinkedList;
 begin
   list := TLinkedList.Create;
-  TapAssertExpectionMessage(Self, 'pop from empty list raises error', 'empty list', @list.Pop);
+  TapAssertExceptionMessage(Self, 'pop from empty list raises error', 'empty list', @list.Pop);
   list.Free;
 end;
 
@@ -342,7 +342,7 @@ var
   list : TLinkedList;
 begin
   list := TLinkedList.Create;
-  TapAssertExpectionMessage(Self, 'shift from empty list raises error', 'empty list', @list.Shift);
+  TapAssertExceptionMessage(Self, 'shift from empty list raises error', 'empty list', @list.Shift);
   list.Free;
 end;
 

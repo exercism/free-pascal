@@ -1,0 +1,35 @@
+{% import "macros.j2" as m with context %}
+{{ m.header() }}
+{{ m.exception_helper(["const row, column : integer"], "QueenAttack.create(row, column)") }}
+{% for case in cases %}
+{% if case is error %}
+{% call m.test(case) %}
+begin
+  {{ m.raises(case, case.input.queen.position.row ~ ", " ~ case.input.queen.position.column) }}
+end;
+{% endcall %}
+{% elif case.property == "create" %}
+{% set position = case.input.queen.position %}
+{% call m.test(case) %}
+var
+  q : TPosition;
+begin
+  q := QueenAttack.create({{ position.row }}, {{ position.column }});
+  {{ m.check(case, "q.row", position.row) }}
+end;
+{% endcall %}
+{% else %}
+{% set white = case.input.white_queen.position %}
+{% set black = case.input.black_queen.position %}
+{% call m.test(case) %}
+var
+  white, black : TPosition;
+begin
+  white := QueenAttack.create({{ white.row }}, {{ white.column }});
+  black := QueenAttack.create({{ black.row }}, {{ black.column }});
+  {{ m.check(case, "QueenAttack.canAttack(white, black)") }}
+end;
+{% endcall %}
+{% endif %}
+{% endfor %}
+{{ m.footer() }}
