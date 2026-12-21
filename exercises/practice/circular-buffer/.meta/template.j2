@@ -1,0 +1,47 @@
+{% import "macros.j2" as m with context %}
+{{ m.header() }}
+type
+  TIntCircularBuffer = specialize TCircularBuffer<integer>;
+  TStrCircularBuffer = specialize TCircularBuffer<string>;
+
+{# Overloads: without an item the helper reads, with an item it writes. #}
+{{ m.exception_helper(["const buf : TIntCircularBuffer"], "buf.Read") }}
+{{ m.exception_helper(["const buf : TIntCircularBuffer", "const item : integer"], "buf.Write(item)") }}
+{{ m.exception_helper(["const buf : TStrCircularBuffer"], "buf.Read") }}
+{{ m.exception_helper(["const buf : TStrCircularBuffer", "const item : string"], "buf.Write(item)") }}
+{# The canonical data says only whether an operation succeeds; these are the track's messages. #}
+{% macro fails(case, message, arguments) %}
+{{ m.raises(case, arguments, message) }}
+{%- endmacro %}
+
+{% for case in cases %}
+{# The track's additional cases use a buffer of strings. #}
+{% set buffer = "TStrCircularBuffer" if case.additional else "TIntCircularBuffer" %}
+{% call m.test(case) %}
+var
+  buf : {{ buffer }};
+begin
+  buf := {{ buffer }}.Create({{ case.input.capacity }});
+  try
+{% for op in case.input.operations %}
+{% if op.operation == "read" and op.should_succeed %}
+    {{ m.check(case, "buf.Read", op.expected | pas) }}
+{% elif op.operation == "read" %}
+    {{ fails(case, "buffer is empty", "buf") }}
+{% elif op.operation == "write" and op.should_succeed %}
+    buf.Write({{ op.item | pas }});
+{% elif op.operation == "write" %}
+    {{ fails(case, "buffer is full", "buf, " ~ op.item | pas) }}
+{% elif op.operation == "overwrite" %}
+    buf.Overwrite({{ op.item | pas }});
+{% elif op.operation == "clear" %}
+    buf.Clear;
+{% endif %}
+{% endfor %}
+  finally
+    buf.Free;
+  end;
+end;
+{% endcall %}
+{% endfor %}
+{{ m.footer() }}

@@ -1,0 +1,98 @@
+{% import "macros.j2" as m with context %}
+{{ m.header() }}
+type
+  TIntListOps    = specialize TListOps<integer>;
+  TIntArrListOps = specialize TListOps<TIntArray>;
+  TStrListOps    = specialize TListOps<string>;
+
+function IsOdd(const el: integer): boolean;
+begin
+  result := (el mod 2) = 1;
+end;
+
+function PlusOne(const el: integer): integer;
+begin
+  result := el + 1;
+end;
+
+function Add(const acc, el: integer): integer;
+begin
+  result := acc + el;
+end;
+
+function Multiply(const acc, el: integer): integer;
+begin
+  result := acc * el;
+end;
+
+function Divide(const acc, el: integer): integer;
+begin
+  result := el div acc;
+end;
+
+function ToUpper(const el: string): string;
+begin
+  result := UpperCase(el);
+end;
+
+function IsNotAllUpper(const el: string): boolean;
+begin
+  result := UpperCase(el) <> el;
+end;
+
+{# The helper above for each `function` in the canonical data. #}
+{% set functions = {
+  "(x) -> x modulo 2 == 1": "IsOdd",
+  "(x) -> x + 1": "PlusOne",
+  "(acc, el) -> el + acc": "Add",
+  "(acc, el) -> el * acc": "Multiply",
+  "(acc, el) -> el / acc": "Divide",
+  "(x) -> upper(x)": "ToUpper",
+  "(x) -> upper(x) != x": "IsNotAllUpper",
+} %}
+
+{# The array type of a list: of strings, of lists, or of integers. #}
+{% macro array_type(list) %}
+{{- "TStrArray" if list[0] is string else "TIntArray2D" if list[0] is sequence else "TIntArray" -}}
+{% endmacro %}
+
+{% for case in cases %}
+{# The class is chosen by the elements of `list`; only `reverse` is given a list of lists. #}
+{% set ops = {
+  "TIntArray": "TIntListOps",
+  "TIntArray2D": "TIntArrListOps",
+  "TStrArray": "TStrListOps",
+}[array_type(case.input.list | default([]))] %}
+{# Each non-empty list is a variable named after its input; an empty one is passed as nil. #}
+{% set variables = {} %}
+{% set arguments = [] %}
+{% for name, value in case.input.items() %}
+{% if name == "function" %}
+{% set _ = arguments.append("@" ~ functions[value]) %}
+{% elif value is sequence and value %}
+{% set _ = variables.update({name: value}) %}
+{% set _ = arguments.append(name) %}
+{% else %}
+{% set _ = arguments.append("nil" if value == [] else value) %}
+{% endif %}
+{% endfor %}
+{% if case.expected is sequence %}
+{% set _ = variables.update({"expect": case.expected}) %}
+{% endif %}
+{% set method = "len" if case.property == "length" else case.property %}
+{% call m.test(case) %}
+{% if variables %}
+var
+{% for name, value in variables.items() %}
+  {{ name }} : {{ array_type(value) }};
+{% endfor %}
+{% endif %}
+begin
+{% for name, value in variables.items() %}
+  {{ name }} := {{ value | pas }};
+{% endfor %}
+  {{ m.check(case, ops ~ "." ~ method ~ "(" ~ arguments | join(", ") ~ ")", "expect" if "expect" in variables else none) }}
+end;
+{% endcall %}
+{% endfor %}
+{{ m.footer() }}

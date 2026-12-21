@@ -1,0 +1,58 @@
+[
+  {
+    "description": "folds (reduces) the given list from the left with a function",
+    "cases": [
+      {
+        "description": "direction dependent function applied to non-empty list",
+        "property": "foldl",
+        "input": {
+          "list": [25, 20, 39, 41],
+          "initial": 5,
+          "function": "(acc, el) -> el / acc"
+        },
+        "expected": 4
+      }
+    ]
+  },
+  {
+    "description": "folds (reduces) the given list from the right with a function",
+    "cases": [
+      {
+        "description": "direction dependent function applied to non-empty list",
+        "property": "foldr",
+        "input": {
+          "list": [25, 20, 39, 41],
+          "initial": 5,
+          "function": "(acc, el) -> el / acc"
+        },
+        "expected": 5
+      }
+    ]
+  },
+  {
+    "description": "strings to upper case",
+    "property": "map",
+    "input": {
+      "list": ["The", "heart", "has", "its", "reasons", "which", "reason", "knows", "not"],
+      "function": "(x) -> upper(x)"
+    },
+    "expected": ["THE", "HEART", "HAS", "ITS", "REASONS", "WHICH", "REASON", "KNOWS", "NOT"]
+  },
+  {
+    "description": "non upper case strings",
+    "property": "filter",
+    "input": {
+      "list": ["Kind", "words", "DO", "not", "cost", "MUCH", "Yet", "THEY", "accomplish", "MUCH"],
+      "function": "(x) -> upper(x) != x"
+    },
+    "expected": ["Kind", "words", "not", "cost", "Yet", "accomplish"]
+  },
+  {
+    "description": "strings",
+    "property": "reverse",
+    "input": {
+      "list": ["when", "intuition", "and", "logic", "agree", "you", "are", "always", "right"]
+    },
+    "expected": ["right", "always", "are", "you", "agree", "logic", "and", "intuition", "when"]
+  }
+]

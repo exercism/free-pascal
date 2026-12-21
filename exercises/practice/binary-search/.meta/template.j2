@@ -1,0 +1,20 @@
+{% import "macros.j2" as m with context %}
+{{ m.header() }}
+{{ m.exception_helper(["const AArray : TExtendedArray", "const AValue : Extended"], "BinarySearch.find(AArray, AValue)") }}
+{% for case in cases %}
+{% call m.test(case) %}
+var
+  haystack : TExtendedArray;
+  needle   : Extended;
+begin
+  haystack := {{ case.input.array | pas }};
+  needle := {{ case.input.value }};
+{% if case is error %}
+  {{ m.raises(case, "haystack, needle") }}
+{% else %}
+  {{ m.check(case, "BinarySearch.find(haystack, needle)") }}
+{% endif %}
+end;
+{% endcall %}
+{% endfor %}
+{{ m.footer() }}

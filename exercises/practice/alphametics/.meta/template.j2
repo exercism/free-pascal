@@ -1,0 +1,19 @@
+{% import "macros.j2" as m with context %}
+{{ m.header() }}
+{{ m.exception_helper(["const puzzle : string"], "Alphametics.solve(puzzle)") }}
+{# The puzzle with each letter replaced by its digit in `expected`. #}
+{% macro solved(case) %}
+{% for character in case.input.puzzle %}{{ case.expected[character] | default(character) }}{% endfor %}
+{% endmacro %}
+{% for case in cases %}
+{% call m.test(case) %}
+begin
+{% if case.expected is none %}
+  {{ m.raises(case, case.input.puzzle | pas, "no solution") }}
+{% else %}
+  {{ m.check(case, "Alphametics.solve(" ~ case.input.puzzle | pas ~ ")", solved(case) | trim | pas) }}
+{% endif %}
+end;
+{% endcall %}
+{% endfor %}
+{{ m.footer() }}

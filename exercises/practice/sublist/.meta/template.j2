@@ -1,0 +1,14 @@
+{% import "macros.j2" as m with context %}
+{{ m.header() }}
+{% for case in cases %}
+{% call m.test(case) %}
+var
+  listOne, listTwo : TCurrencyArray;
+begin
+  listOne := {{ case.input.listOne | pas }};
+  listTwo := {{ case.input.listTwo | pas }};
+  {{ m.check(case, "Sublist.compare(listOne, listTwo) = k" ~ case.expected | capitalize, "true") }}
+end;
+{% endcall %}
+{% endfor %}
+{{ m.footer() }}

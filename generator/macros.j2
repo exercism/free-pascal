@@ -1,0 +1,113 @@
+{#
+  Shared macros for exercise templates. Import them at the top of a
+  .meta/template.j2 with:
+
+      {% import "macros.j2" as m with context %}
+
+  A template is m.header(), any helper code, one test per case, then
+  m.footer(). Blank lines are tidied afterwards, so spacing in a template
+  needn't be exact.
+#}
+
+{#
+  header(): the start of the unit, the test class with a procedure for
+  each case, and the `uses` clause for the solution unit.
+#}
+{% macro header() %}
+unit TestCases;
+
+{$mode ObjFPC}{$H+}
+
+interface
+
+uses Classes, SysUtils, FPCUnit, TestRegistry, FPCUnitTestUtils;
+
+type
+  {{ unit }}Test = class(TTestCase)
+  published
+{% for case in cases %}
+    procedure {{ case.name }};
+{% endfor %}
+  end;
+
+implementation
+
+uses {{ unit }};
+
+{% endmacro %}
+
+{% macro footer() %}
+initialization
+RegisterTest({{ unit }}Test);
+
+end.
+{% endmacro %}
+
+{#
+  {% call m.test(case) %}...{% endcall %}: the test procedure of a case.
+  The body is the rest of the procedure, from its `var` or `const` section
+  (if any) to `end;`, written from the left margin.
+#}
+{% macro test(case) %}
+{% if case.uuid %}
+// {{ case.uuid }}
+{% endif %}
+procedure {{ unit }}Test.{{ case.name }};
+{{ caller() | trim }}
+
+{% endmacro %}
+
+{#
+  check(case, actual, expected=case.expected | pas): the statement
+  asserting that `actual` equals `expected`. For use inside m.test.
+#}
+{% macro check(case, actual, expected=none) %}
+TapAssertTrue(Self, {{ case.description | pas_str }}, {{ case.expected | pas if expected is none else expected }}, {{ actual }});
+{%- endmacro %}
+
+{#
+  raises(case, arguments, error=case.error): the statement asserting that
+  the call made by m.exception_helper, with these arguments, raises an
+  exception with the error message. For use inside m.test.
+#}
+{% macro raises(case, arguments, error=none) %}
+TapAssertExceptionMessage(Self, {{ case.description | pas_str }}, {{ (case.error if error is none else error) | pas_str }}, {{ arguments }});
+{%- endmacro %}
+
+{# expect(case, actual, expected): a test that is just m.check. #}
+{% macro expect(case, actual, expected=none) %}
+{% call test(case) %}
+begin
+  {{ check(case, actual, expected) }}
+end;
+{% endcall %}
+{% endmacro %}
+
+{#
+  exception_helper(parameters, statement): the procedure that m.raises
+  calls. `parameters` lists the declarations of what `statement` needs,
+  for example ["const row, column : integer"], and `statement` is the call
+  that should raise, for example "QueenAttack.create(row, column)".
+#}
+{% macro exception_helper(parameters, statement) %}
+procedure TapAssertExceptionMessage(
+  ACase          : TTestCase;
+  const AMessage : string;
+  const Expected : string;
+  {{ parameters | join(";\n  ") }}
+);
+var
+  JsonMsg : string;
+  Actual  : string;
+begin
+  Actual := '';
+  try
+    {{ statement }};
+  except
+    on E: Exception do Actual := E.Message;
+  end;
+  JsonMsg := EncodeJsonMessage(AMessage, Expected, Actual);
+  ACase.AssertTrue(JsonMsg, Expected = Actual);
+end;
+
+{% endmacro %}

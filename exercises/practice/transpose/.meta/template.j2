@@ -1,0 +1,14 @@
+{% import "macros.j2" as m with context %}
+{{ m.header() }}
+{% for case in cases %}
+{% call m.test(case) %}
+var
+  lines, expect : TStrArray;
+begin
+  lines := {{ case.input.lines | pas }};
+  expect := {{ case.expected | pas }};
+  {{ m.check(case, "Transpose.transpose(lines)", "expect") }}
+end;
+{% endcall %}
+{% endfor %}
+{{ m.footer() }}

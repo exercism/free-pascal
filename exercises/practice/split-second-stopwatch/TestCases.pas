@@ -47,24 +47,24 @@ uses SplitSecondStopwatch;
 type
   TMethodPtr = procedure of object;
 
-procedure TapAssertExpectionMessage(
-  ACase             : TTestCase  ;
-  const AMessage    : string     ;
-  const expected    : string     ;
-  const command     : TMethodPtr
+procedure TapAssertExceptionMessage(
+  ACase          : TTestCase;
+  const AMessage : string;
+  const Expected : string;
+  const command : TMethodPtr
 );
 var
   JsonMsg : string;
-  actual  : string;
+  Actual  : string;
 begin
-  actual := '';
+  Actual := '';
   try
     command;
   except
-    on E: Exception do actual := E.Message;
+    on E: Exception do Actual := E.Message;
   end;
-  JsonMsg := EncodeJsonMessage(AMessage, expected, actual);
-  ACase.AssertTrue(JsonMsg, expected = actual);
+  JsonMsg := EncodeJsonMessage(AMessage, Expected, Actual);
+  ACase.AssertTrue(JsonMsg, Expected = Actual);
 end;
 
 // ddb238ea-99d4-4eaa-a81d-3c917a525a23
@@ -83,7 +83,7 @@ var
   stopwatch : TStopwatch;
 begin
   stopwatch := SplitSecondStopwatch.TStopwatch.create;
-  TapAssertTrue(Self, 'new stopwatchs current lap has no elapsed time', '00:00:00', stopwatch.currentLap);
+  TapAssertTrue(Self, 'new stopwatch''s current lap has no elapsed time', '00:00:00', stopwatch.currentLap);
   stopwatch.Free;
 end;
 
@@ -93,7 +93,7 @@ var
   stopwatch : TStopwatch;
 begin
   stopwatch := SplitSecondStopwatch.TStopwatch.create;
-  TapAssertTrue(Self, 'new stopwatchs total has no elapsed time', '00:00:00', stopwatch.total);
+  TapAssertTrue(Self, 'new stopwatch''s total has no elapsed time', '00:00:00', stopwatch.total);
   stopwatch.Free;
 end;
 
@@ -160,7 +160,7 @@ var
 begin
   stopwatch := SplitSecondStopwatch.TStopwatch.create;
   stopwatch.start;
-  TapAssertExpectionMessage(Self, 'start cannot be called from running state', 'cannot start an already running stopwatch', @stopwatch.start);
+  TapAssertExceptionMessage(Self, 'start cannot be called from running state', 'cannot start an already running stopwatch', @stopwatch.start);
   stopwatch.Free;
 end;
 
@@ -210,7 +210,7 @@ var
   stopwatch : TStopwatch;
 begin
   stopwatch := SplitSecondStopwatch.TStopwatch.create;
-  TapAssertExpectionMessage(Self, 'stop cannot be called from ready state', 'cannot stop a stopwatch that is not running', @stopwatch.stop);
+  TapAssertExceptionMessage(Self, 'stop cannot be called from ready state', 'cannot stop a stopwatch that is not running', @stopwatch.stop);
   stopwatch.Free;
 end;
 
@@ -222,7 +222,7 @@ begin
   stopwatch := SplitSecondStopwatch.TStopwatch.create;
   stopwatch.start;
   stopwatch.stop;
-  TapAssertExpectionMessage(Self, 'stop cannot be called from stopped state', 'cannot stop a stopwatch that is not running', @stopwatch.stop);
+  TapAssertExceptionMessage(Self, 'stop cannot be called from stopped state', 'cannot stop a stopwatch that is not running', @stopwatch.stop);
   stopwatch.Free;
 end;
 
@@ -322,7 +322,7 @@ var
   stopwatch : TStopwatch;
 begin
   stopwatch := SplitSecondStopwatch.TStopwatch.create;
-  TapAssertExpectionMessage(Self, 'lap cannot be called from ready state', 'cannot lap a stopwatch that is not running', @stopwatch.lap);
+  TapAssertExceptionMessage(Self, 'lap cannot be called from ready state', 'cannot lap a stopwatch that is not running', @stopwatch.lap);
   stopwatch.Free;
 end;
 
@@ -334,7 +334,7 @@ begin
   stopwatch := SplitSecondStopwatch.TStopwatch.create;
   stopwatch.start;
   stopwatch.stop;
-  TapAssertExpectionMessage(Self, 'lap cannot be called from stopped state', 'cannot lap a stopwatch that is not running', @stopwatch.lap);
+  TapAssertExceptionMessage(Self, 'lap cannot be called from stopped state', 'cannot lap a stopwatch that is not running', @stopwatch.lap);
   stopwatch.Free;
 end;
 
@@ -404,7 +404,7 @@ var
   stopwatch : TStopwatch;
 begin
   stopwatch := SplitSecondStopwatch.TStopwatch.create;
-  TapAssertExpectionMessage(Self, 'reset cannot be called from ready state', 'cannot reset a stopwatch that is not stopped', @stopwatch.reset);
+  TapAssertExceptionMessage(Self, 'reset cannot be called from ready state', 'cannot reset a stopwatch that is not stopped', @stopwatch.reset);
   stopwatch.Free;
 end;
 
@@ -415,7 +415,7 @@ var
 begin
   stopwatch := SplitSecondStopwatch.TStopwatch.create;
   stopwatch.start;
-  TapAssertExpectionMessage(Self, 'reset cannot be called from running state', 'cannot reset a stopwatch that is not stopped', @stopwatch.reset);
+  TapAssertExceptionMessage(Self, 'reset cannot be called from running state', 'cannot reset a stopwatch that is not stopped', @stopwatch.reset);
   stopwatch.Free;
 end;
 

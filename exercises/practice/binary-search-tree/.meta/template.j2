@@ -1,0 +1,37 @@
+{% import "macros.j2" as m with context %}
+{# The checks that the subtree at `path` (e.g. tree.Root.Left) is `node`. #}
+{% macro check_node(case, path, node) %}
+{% if node is none %}
+  {{ m.check(case, path ~ " = nil", "true") }}
+{% else %}
+  {{ m.check(case, path ~ " <> nil", "true") }}
+  {{ m.check(case, path ~ ".Data", node.data) }}
+{{ check_node(case, path ~ ".Left", node.left) -}}
+{{ check_node(case, path ~ ".Right", node.right) -}}
+{% endif %}
+{% endmacro %}
+{{ m.header() }}
+{% for case in cases %}
+{% call m.test(case) %}
+var
+  tree : TBinarySearchTree;
+{% if case.property == "sortedData" %}
+  expect : TIntArray;
+{% endif %}
+begin
+  tree := TBinarySearchTree.Create;
+{# Canonical data gives the numbers as strings. #}
+{% for value in case.input.treeData %}
+  tree.Insert({{ value }});
+{% endfor %}
+{% if case.property == "sortedData" %}
+  expect := [{{ case.expected | join(", ") }}];
+  {{ m.check(case, "tree.SortedData", "expect") }}
+{% else %}
+{{ check_node(case, "tree.Root", case.expected) -}}
+{% endif %}
+  tree.Free;
+end;
+{% endcall %}
+{% endfor %}
+{{ m.footer() }}

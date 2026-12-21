@@ -1,0 +1,16 @@
+{% import "macros.j2" as m with context %}
+{{ m.header() }}
+{% for case in cases %}
+{% call m.test(case) %}
+var
+  triplets : TIntArray2D;
+begin
+  triplets := PythagoreanTriplet.tripletsWithSum({{ case.input.n }});
+  {{ m.check(case, "length(triplets)", case.expected | length) }}
+{% for triplet in case.expected %}
+  {{ m.check(case, "triplets[" ~ loop.index0 ~ "]", triplet | pas) }}
+{% endfor %}
+end;
+{% endcall %}
+{% endfor %}
+{{ m.footer() }}

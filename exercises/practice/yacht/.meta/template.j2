@@ -1,0 +1,9 @@
+{% import "macros.j2" as m with context %}
+{{ m.header() }}
+{% for case in cases %}
+{# A category such as "four of a kind" is the TCategory value kFourOfAKind. #}
+{% set category = "k" ~ case.input.category | title | replace(" ", "") %}
+{# The test named `yacht` hides the unit of the same name, so the call is unqualified. #}
+{{ m.expect(case, "score(" ~ category ~ ", " ~ case.input.dice | pas ~ ")") }}
+{% endfor %}
+{{ m.footer() }}

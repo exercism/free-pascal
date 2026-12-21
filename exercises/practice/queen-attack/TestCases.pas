@@ -28,25 +28,24 @@ implementation
 
 uses QueenAttack;
 
-procedure TapAssertExpectionMessage(
-  ACase          : TTestCase ;
-  const AMessage : string    ;
-  const expected : string    ;
-  const ARow     : integer   ;
-  const AColumn  : integer
+procedure TapAssertExceptionMessage(
+  ACase          : TTestCase;
+  const AMessage : string;
+  const Expected : string;
+  const row, column : integer
 );
 var
   JsonMsg : string;
-  actual  : string;
+  Actual  : string;
 begin
-  actual := '';
+  Actual := '';
   try
-    QueenAttack.create(ARow, AColumn);
+    QueenAttack.create(row, column);
   except
-    on E: Exception do actual := E.Message;
+    on E: Exception do Actual := E.Message;
   end;
-  JsonMsg := EncodeJsonMessage(AMessage, expected, actual);
-  ACase.AssertTrue(JsonMsg, expected = actual);
+  JsonMsg := EncodeJsonMessage(AMessage, Expected, Actual);
+  ACase.AssertTrue(JsonMsg, Expected = Actual);
 end;
 
 // 3ac4f735-d36c-44c4-a3e2-316f79704203
@@ -61,25 +60,25 @@ end;
 // 4e812d5d-b974-4e38-9a6b-8e0492bfa7be
 procedure QueenAttackTest.queen_must_have_positive_row;
 begin
-  TapAssertExpectionMessage(Self, 'queen must have positive row', 'row not positive', -2, 2);
+  TapAssertExceptionMessage(Self, 'queen must have positive row', 'row not positive', -2, 2);
 end;
 
 // f07b7536-b66b-4f08-beb9-4d70d891d5c8
 procedure QueenAttackTest.queen_must_have_row_on_board;
 begin
-  TapAssertExpectionMessage(Self, 'queen must have row on board', 'row not on board', 8, 4);
+  TapAssertExceptionMessage(Self, 'queen must have row on board', 'row not on board', 8, 4);
 end;
 
 // 15a10794-36d9-4907-ae6b-e5a0d4c54ebe
 procedure QueenAttackTest.queen_must_have_positive_column;
 begin
-  TapAssertExpectionMessage(Self, 'queen must have positive column', 'column not positive', 2, -2);
+  TapAssertExceptionMessage(Self, 'queen must have positive column', 'column not positive', 2, -2);
 end;
 
 // 6907762d-0e8a-4c38-87fb-12f2f65f0ce4
 procedure QueenAttackTest.queen_must_have_column_on_board;
 begin
-  TapAssertExpectionMessage(Self, 'queen must have column on board', 'column not on board', 4, 8);
+  TapAssertExceptionMessage(Self, 'queen must have column on board', 'column not on board', 4, 8);
 end;
 
 // 33ae4113-d237-42ee-bac1-e1e699c0c007

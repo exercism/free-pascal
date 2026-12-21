@@ -1,0 +1,33 @@
+{% import "macros.j2" as m with context %}
+{% set operators = {"add": "+", "sub": "-", "mul": "*", "div": "/"} %}
+{% macro rational(r) %}Rational({{ r[0] }}, {{ r[1] }}){% endmacro %}
+{{ m.header() }}
+{% for case in cases %}
+{% set input = case.input %}
+{% if case.property == "expreal" %}
+{% call m.test(case) %}
+begin
+  TapAssertTrue(Self, {{ case.description | pas }}, {{ case.expected | pas }}, RationalNumbers.ExpReal({{ input.x | float }}, {{ rational(input.r) }}), 1e-9);
+end;
+{% endcall %}
+{% else %}
+{% call m.test(case) %}
+var
+  actual : TRational;
+begin
+{% if case.property in operators %}
+  actual := {{ rational(input.r1) }} {{ operators[case.property] }} {{ rational(input.r2) }};
+{% elif case.property == "abs" %}
+  actual := RationalNumbers.AbsoluteValue({{ rational(input.r) }});
+{% elif case.property == "exprational" %}
+  actual := RationalNumbers.ExpRational({{ rational(input.r) }}, {{ input.n }});
+{% else %}
+  actual := {{ rational(input.r) }};
+{% endif %}
+  {{ m.check(case, "actual.Numer", case.expected[0]) }}
+  {{ m.check(case, "actual.Denom", case.expected[1]) }}
+end;
+{% endcall %}
+{% endif %}
+{% endfor %}
+{{ m.footer() }}

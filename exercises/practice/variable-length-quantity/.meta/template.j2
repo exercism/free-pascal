@@ -1,0 +1,60 @@
+{% import "macros.j2" as m with context %}
+{{ m.header() }}
+function BytesToStr(const bytes : TBytes) : string;
+var
+  i : integer;
+begin
+  result := '';
+  for i := 0 to high(bytes) do
+  begin
+    if i > 0 then result := result + ',';
+    result := result + '$' + IntToHex(bytes[i], 2);
+  end;
+end;
+
+function LongWordsToStr(const values : TLongWords) : string;
+var
+  i : integer;
+begin
+  result := '';
+  for i := 0 to high(values) do
+  begin
+    if i > 0 then result := result + ',';
+    result := result + IntToStr(values[i]);
+  end;
+end;
+
+{{ m.exception_helper(["const bytes : TBytes"], "decode(bytes)") }}
+{# Bytes as an array constructor of hexadecimal literals: [$81, $00]. #}
+{% macro hex(bytes) %}
+[{% for byte in bytes %}{{ "$%02X" | format(byte) }}{{ ", " if not loop.last }}{% endfor %}]
+{%- endmacro %}
+
+{% for case in cases %}
+{% call m.test(case) %}
+{% if case is error %}
+begin
+  {{ m.raises(case, hex(case.input.integers)) }}
+end;
+{% elif case.property == "encode" %}
+var
+  integers : TLongWords;
+  expected : TBytes;
+begin
+  integers := {{ case.input.integers | pas }};
+  expected := {{ hex(case.expected) }};
+  {{ m.check(case, "BytesToStr(encode(integers))", "BytesToStr(expected)") }}
+end;
+{% else %}
+var
+  bytes    : TBytes;
+  expected : TLongWords;
+begin
+  bytes := {{ hex(case.input.integers) }};
+  expected := {{ case.expected | pas }};
+  {{ m.check(case, "LongWordsToStr(decode(bytes))", "LongWordsToStr(expected)") }}
+end;
+{% endif %}
+{% endcall %}
+{% endfor %}
+{{ m.footer() }}

@@ -1,0 +1,6 @@
+{% import "macros.j2" as m with context %}
+{{ m.header() }}
+{% for case in cases %}
+{{ m.expect(case, "RailFenceCipher." ~ case.property ~ "(" ~ case.input.msg | pas ~ ", " ~ case.input.rails ~ ")") }}
+{% endfor %}
+{{ m.footer() }}

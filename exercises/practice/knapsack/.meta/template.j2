@@ -1,0 +1,17 @@
+{% import "macros.j2" as m with context %}
+{{ m.header() }}
+{% for case in cases %}
+{% call m.test(case) %}
+const
+  items : TItemArray = (
+{# `input.items` would be the dictionary method, hence the subscript. #}
+{% for item in case.input["items"] %}
+    (weight: {{ item.weight }}; value: {{ item.value }}){{ "," if not loop.last }}
+{% endfor %}
+  );
+begin
+  {{ m.check(case, "Knapsack.maximumValue(" ~ case.input.maximumWeight ~ ", items)") }}
+end;
+{% endcall %}
+{% endfor %}
+{{ m.footer() }}

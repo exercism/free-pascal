@@ -1,0 +1,19 @@
+{% import "macros.j2" as m with context %}
+{{ m.header() }}
+type
+  TCipherFunction = function(const phrase : string; const a, b : longword) : string;
+
+{{ m.exception_helper(["const cipherFunction : TCipherFunction", "const phrase : string", "const a, b : longword"], "cipherFunction(phrase, a, b)") }}
+{% for case in cases %}
+{% set arguments = case.input.phrase | pas ~ ", " ~ case.input.key.a ~ ", " ~ case.input.key.b %}
+{% if case is error %}
+{% call m.test(case) %}
+begin
+  {{ m.raises(case, "@AffineCipher." ~ case.property ~ ", " ~ arguments) }}
+end;
+{% endcall %}
+{% else %}
+{{ m.expect(case, "AffineCipher." ~ case.property ~ "(" ~ arguments ~ ")") }}
+{% endif %}
+{% endfor %}
+{{ m.footer() }}

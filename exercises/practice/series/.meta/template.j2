@@ -1,0 +1,22 @@
+{% import "macros.j2" as m with context %}
+{{ m.header() }}
+{# The parameter `series` hides the unit of the same name, so the call is unqualified. #}
+{{ m.exception_helper(["const series : string", "const sliceLength : integer"], "slices(series, sliceLength)") }}
+{% for case in cases %}
+{% set arguments = case.input.series | pas ~ ", " ~ case.input.sliceLength %}
+{% call m.test(case) %}
+{% if case is error %}
+begin
+  {{ m.raises(case, arguments) }}
+end;
+{% else %}
+var
+  expect : TStrArray;
+begin
+  expect := {{ case.expected | pas }};
+  {{ m.check(case, "Series.slices(" ~ arguments ~ ")", "expect") }}
+end;
+{% endif %}
+{% endcall %}
+{% endfor %}
+{{ m.footer() }}

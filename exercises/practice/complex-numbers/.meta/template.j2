@@ -1,0 +1,57 @@
+{% import "macros.j2" as m with context %}
+{# Canonical data writes some numbers as expressions. #}
+{% set expressions = {"pi": "Pi", "pi/4": "Pi/4", "e": "System.Exp(1.0)", "ln(2)": "Ln(2)", "ln(2)/2": "Ln(2)/2"} %}
+{% set operators = {"add": "+", "sub": "-", "mul": "*", "div": "/"} %}
+{% set functions = {"conjugate": "Conjugate", "exp": "Exp"} %}
+
+{# A real number: 1 as 1.0. #}
+{% macro real(x) %}
+{{- expressions[x] if x is string else x | float -}}
+{% endmacro %}
+
+{# An operand: a complex number [re, im] as Complex(re, im), or a real number. #}
+{% macro number(z) %}
+{% if z is sequence and z is not string %}
+Complex({{ real(z[0]) }}, {{ real(z[1]) }})
+{%- else %}
+{{ real(z) }}
+{%- endif %}
+{% endmacro %}
+
+{# m.check for doubles, which are compared to within 1e-9. #}
+{% macro check(case, actual, expected) %}
+{{ m.check(case, actual ~ ", 1e-9", real(expected)) }}
+{%- endmacro %}
+
+{{ m.header() }}
+{% for case in cases %}
+{% call m.test(case) %}
+{% if case.property in ["real", "imaginary", "abs"] %}
+var
+  z : TComplex;
+begin
+  z := {{ number(case.input.z) }};
+{% if case.property == "real" %}
+  {{ check(case, "z.Re", case.expected) }}
+{% elif case.property == "imaginary" %}
+  {{ check(case, "z.Im", case.expected) }}
+{% else %}
+  {{ check(case, "ComplexNumbers.AbsoluteValue(z)", case.expected) }}
+{% endif %}
+end;
+{% else %}
+var
+  actual : TComplex;
+begin
+{% if case.property in operators %}
+  actual := {{ number(case.input.z1) }} {{ operators[case.property] }} {{ number(case.input.z2) }};
+{% else %}
+  actual := ComplexNumbers.{{ functions[case.property] }}({{ number(case.input.z) }});
+{% endif %}
+  {{ check(case, "actual.Re", case.expected[0]) }}
+  {{ check(case, "actual.Im", case.expected[1]) }}
+end;
+{% endif %}
+{% endcall %}
+{% endfor %}
+{{ m.footer() }}

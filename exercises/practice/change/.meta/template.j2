@@ -1,0 +1,17 @@
+{% import "macros.j2" as m with context %}
+{{ m.header() }}
+{{ m.exception_helper(["const coins : TIntArray", "const target : integer"], "findFewestCoins(coins, target)") }}
+{% for case in cases %}
+{% set arguments = case.input.coins | pas ~ ", " ~ case.input.target %}
+{% if case is error %}
+{% call m.test(case) %}
+begin
+  {# This track's messages say "cannot" where the canonical ones say "can't". #}
+  {{ m.raises(case, arguments, case.error | replace("can't", "cannot")) }}
+end;
+{% endcall %}
+{% else %}
+{{ m.expect(case, "Change.findFewestCoins(" ~ arguments ~ ")") }}
+{% endif %}
+{% endfor %}
+{{ m.footer() }}

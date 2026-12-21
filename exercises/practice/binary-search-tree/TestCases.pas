@@ -133,74 +133,64 @@ end;
 
 // 9e0c06ef-aeca-4202-b8e4-97f1ed057d56
 procedure BinarySearchTreeTest.can_sort_single_number;
-const
-  expect : TIntArray = (2);
 var
   tree : TBinarySearchTree;
-  actual : TIntArray;
+  expect : TIntArray;
 begin
   tree := TBinarySearchTree.Create;
   tree.Insert(2);
-  actual := tree.SortedData;
-  TapAssertTrue(Self, 'can sort single number', expect, actual);
+  expect := [2];
+  TapAssertTrue(Self, 'can sort single number', expect, tree.SortedData);
   tree.Free;
 end;
 
 // 425e6d07-fceb-4681-a4f4-e46920e380bb
 procedure BinarySearchTreeTest.can_sort_if_second_number_is_smaller_than_first;
-const
-  expect : TIntArray = (1, 2);
 var
   tree : TBinarySearchTree;
-  actual : TIntArray;
+  expect : TIntArray;
 begin
   tree := TBinarySearchTree.Create;
   tree.Insert(2);
   tree.Insert(1);
-  actual := tree.SortedData;
-  TapAssertTrue(Self, 'can sort if second number is smaller than first', expect, actual);
+  expect := [1, 2];
+  TapAssertTrue(Self, 'can sort if second number is smaller than first', expect, tree.SortedData);
   tree.Free;
 end;
 
 // bd7532cc-6988-4259-bac8-1d50140079ab
 procedure BinarySearchTreeTest.can_sort_if_second_number_is_same_as_first;
-const
-  expect : TIntArray = (2, 2);
 var
   tree : TBinarySearchTree;
-  actual : TIntArray;
+  expect : TIntArray;
 begin
   tree := TBinarySearchTree.Create;
   tree.Insert(2);
   tree.Insert(2);
-  actual := tree.SortedData;
-  TapAssertTrue(Self, 'can sort if second number is same as first', expect, actual);
+  expect := [2, 2];
+  TapAssertTrue(Self, 'can sort if second number is same as first', expect, tree.SortedData);
   tree.Free;
 end;
 
 // b6d1b3a5-9d79-44fd-9013-c83ca92ddd36
 procedure BinarySearchTreeTest.can_sort_if_second_number_is_greater_than_first;
-const
-  expect : TIntArray = (2, 3);
 var
   tree : TBinarySearchTree;
-  actual : TIntArray;
+  expect : TIntArray;
 begin
   tree := TBinarySearchTree.Create;
   tree.Insert(2);
   tree.Insert(3);
-  actual := tree.SortedData;
-  TapAssertTrue(Self, 'can sort if second number is greater than first', expect, actual);
+  expect := [2, 3];
+  TapAssertTrue(Self, 'can sort if second number is greater than first', expect, tree.SortedData);
   tree.Free;
 end;
 
 // d00ec9bd-1288-4171-b968-d44d0808c1c8
 procedure BinarySearchTreeTest.can_sort_complex_tree;
-const
-  expect : TIntArray = (1, 2, 3, 5, 6, 7);
 var
   tree : TBinarySearchTree;
-  actual : TIntArray;
+  expect : TIntArray;
 begin
   tree := TBinarySearchTree.Create;
   tree.Insert(2);
@@ -209,8 +199,8 @@ begin
   tree.Insert(6);
   tree.Insert(7);
   tree.Insert(5);
-  actual := tree.SortedData;
-  TapAssertTrue(Self, 'can sort complex tree', expect, actual);
+  expect := [1, 2, 3, 5, 6, 7];
+  TapAssertTrue(Self, 'can sort complex tree', expect, tree.SortedData);
   tree.Free;
 end;
 
